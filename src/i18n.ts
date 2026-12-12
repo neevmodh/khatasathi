@@ -16,7 +16,12 @@ const STR = {
     gu: '“રમેશ ને 250 ઉધાર” અથવા “સુનીતા 500 જમા”',
     en: '“Ramesh 250 udhaar” or “Sunita paid 500”',
   },
-  orType: { hi: 'या यहाँ लिखें…', gu: 'અથવા અહીં લખો…', en: 'Or type here…' },
+  orType: {
+    hi: 'यहाँ लिखें: “रमेश को 250 उधार”',
+    gu: 'અહીં લખો: “રમેશ ને 250 ઉધાર”',
+    en: 'Type it: “Ramesh 250 udhaar”',
+  },
+  send: { hi: 'भेजें', gu: 'મોકલો', en: 'Send' },
   credit: { hi: 'उधार', gu: 'ઉધાર', en: 'Credit' },
   payment: { hi: 'जमा', gu: 'જમા', en: 'Paid' },
   save: { hi: 'सेव करें', gu: 'સેવ કરો', en: 'Save' },

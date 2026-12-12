@@ -236,13 +236,21 @@ function Home({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
             if (typed.trim()) understand(typed, 'text')
           }}
         >
-          <input
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            placeholder={t(lang, 'orType')}
-            aria-label={t(lang, 'orType')}
-          />
-          <button type="submit" disabled={!typed.trim() || busy} aria-label="Go">
+          <div className="typed-field">
+            <span className="typed-icon" aria-hidden>
+              <IconPencil />
+            </span>
+            <input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setTyped('')
+              }}
+              placeholder={t(lang, 'orType')}
+              aria-label={t(lang, 'orType')}
+            />
+          </div>
+          <button type="submit" disabled={!typed.trim() || busy} aria-label={t(lang, 'send')}>
             {busy ? '…' : '→'}
           </button>
         </form>
@@ -699,6 +707,14 @@ function Avatar({ name, big }: { name: string; big?: boolean }) {
     >
       {initials}
     </span>
+  )
+}
+
+function IconPencil() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M4 17.2V20h2.8L17 9.8 14.2 7 4 17.2ZM20.7 6.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.4 1.4L19.3 7l1.4-1.4Z" />
+    </svg>
   )
 }
 
