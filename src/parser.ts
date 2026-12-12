@@ -54,7 +54,16 @@ addMult(100, 'hundred', 'sau', 'so', 'સો', 'सौ')
 addMult(1000, 'thousand', 'hazaar', 'hazar', 'hajar', 'k', 'હજાર', 'हज़ार', 'हजार')
 addMult(100000, 'lakh', 'lac', 'lakh', 'લાખ', 'लाख')
 
-const HALF: Record<string, number> = { dedh: 1.5, 'डेढ़': 1.5, 'દોઢ': 1.5, dhai: 2.5, 'ढाई': 2.5, 'અઢી': 2.5 }
+const HALF: Record<string, number> = {
+  dedh: 1.5, dedth: 1.5, 'डेढ़': 1.5, 'डेढ': 1.5, 'દોઢ': 1.5,
+  dhai: 2.5, dhaai: 2.5, 'ढाई': 2.5, 'અઢી': 2.5,
+}
+// "saadhe teen sau" = 350, "sava do sau" = 225, "paune do sau" = 175: they adjust the next number.
+const ADJUST: Record<string, number> = {
+  saadhe: 0.5, sadhe: 0.5, saade: 0.5, sade: 0.5, 'साढ़े': 0.5, 'साढे': 0.5, 'સાડા': 0.5,
+  sava: 0.25, savaa: 0.25, sawa: 0.25, 'सवा': 0.25, 'સવા': 0.25,
+  paune: -0.25, pone: -0.25, 'पौने': -0.25, 'પોણા': -0.25,
+}
 
 // Words that mean the shopkeeper gave goods on credit.
 const CREDIT_WORDS = [
@@ -120,6 +129,11 @@ export function extractAmount(text: string): { amount: number; used: Set<number>
     if (!m) continue
     let v = parseFloat(m[1])
     used.add(i)
+    const prev = tokens[i - 1]
+    if (prev && prev in ADJUST && v < 100) {
+      v += ADJUST[prev]
+      used.add(i - 1)
+    }
     if (m[2]) v *= 1000
     const next = tokens[i + 1]
     if (next && MULTIPLIERS[next]) {
@@ -134,14 +148,19 @@ export function extractAmount(text: string): { amount: number; used: Set<number>
   let total = 0
   let current = 0
   let seen = false
+  let adjust = 0
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i]
-    if (t in HALF) {
+    if (t in ADJUST) {
+      adjust = ADJUST[t]
+      used.add(i)
+    } else if (t in HALF) {
       current += HALF[t]
       seen = true
       used.add(i)
     } else if (t in UNITS) {
-      current += UNITS[t]
+      current += UNITS[t] + adjust
+      adjust = 0
       seen = true
       used.add(i)
     } else if (t in MULTIPLIERS && (seen || current > 0)) {
@@ -214,7 +233,7 @@ export function parseEntry(input: string, knownNames: string[] = []): ParsedEntr
       notes.push(t)
       return
     }
-    if (allTypeWords.has(t) || STOPWORDS.has(t) || t in UNITS || t in MULTIPLIERS || t in HALF) return
+    if (allTypeWords.has(t) || STOPWORDS.has(t) || t in UNITS || t in MULTIPLIERS || t in HALF || t in ADJUST) return
     nameParts.push(stripSuffix(t))
   })
 

@@ -25,7 +25,7 @@ especially owners who are more comfortable speaking Hindi or Gujarati than typin
 | Feature | How |
 |---|---|
 | 🎙 **Speak an entry** | Web Speech API (`hi-IN`, `gu-IN`, `en-IN`), then an **offline parser** that reads names, amounts and credit/payment intent |
-| 🔢 **Understands spoken numbers** | "dedh sau" → 150, "do hazaar paanch sau" → 2,500, "૪૦૦" → 400, "1.5k" → 1,500 |
+| 🔢 **Understands spoken numbers** | "dedh sau" → 150, "saadhe teen sau" → 350, "do hazaar paanch sau" → 2,500, "૪૦૦" → 400, "1.5k" → 1,500 |
 | 🔤 **Matches names across scripts** | "रमेश काका" or "રમેશ" finds the saved "Ramesh Kaka" (transliteration + fuzzy match) |
 | ✅ **Confirm before saving** | An editable card shows what was heard; one tap saves it, and Undo is there for 6 seconds |
 | 🎯 **Collect-first list** | Ranks customers by amount × days overdue, so the biggest, oldest dues come first |

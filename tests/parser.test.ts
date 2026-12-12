@@ -36,3 +36,10 @@ test('translit', () => {
   assert.equal(toLatin('સુનીતા'), 'sunita')
   assert.equal(toLatin('महेश पटेल'), 'mahesh patel')
 })
+test('saadhe/sava/paune', () => {
+  assert.equal(extractAmount('साढ़े तीन सौ').amount, 350)
+  assert.equal(extractAmount('sava do sau').amount, 225)
+  assert.equal(extractAmount('paune do hazaar').amount, 1750)
+  assert.equal(extractAmount('saadhe 3 sau').amount, 350)
+  assert.equal(parseEntry('रमेश काका को साढ़े तीन सौ रुपये दूध उधार', ['Ramesh Kaka'])?.amount, 350)
+})
