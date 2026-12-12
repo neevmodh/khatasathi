@@ -282,6 +282,7 @@ function Home({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
           >
             {t(lang, 'undo')}
           </button>
+          <span className="toast-progress" key={lastSaved.id} aria-hidden />
         </div>
       )}
 

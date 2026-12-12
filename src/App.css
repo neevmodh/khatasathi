@@ -66,6 +66,9 @@
   --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.08);
   --shadow-send: 0 2px 8px rgba(242, 165, 65, 0.4);
 
+  /* Motion */
+  --toast-life: 6s;
+
   font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', system-ui, -apple-system, sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -253,8 +256,19 @@ main { padding: var(--space-7) var(--space-7) 0; display: grid; gap: var(--space
   width: min(480px, calc(100% - 28px));
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-6);
   background: var(--ink); color: var(--on-brand); padding: var(--space-6) var(--space-7); border-radius: var(--radius-md);
+  overflow: hidden;
 }
-.toast button { background: none; border: 0; color: var(--saffron); font-weight: 700; min-height: 36px; }
+.toast button { background: none; border: 0; color: var(--saffron); font-weight: 700; min-height: 44px; }
+.toast-progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--saffron); transform-origin: left center;
+  animation: toast-life var(--toast-life) linear forwards;
+}
+@keyframes toast-life {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .toast-progress { animation: none; } }
 
 
 .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); padding: var(--space-7); }
