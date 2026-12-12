@@ -576,9 +576,12 @@ function CustomerPage({ name, s, onBack }: { name: string; s: State; onBack: () 
       <section className="card hero">
         <Avatar name={name} big />
         <h2>{name}</h2>
-        <p className={balance > 0 ? 'due red' : 'due green'}>{balance > 0 ? rupees(balance) : t(lang, 'settled')}</p>
+        <div className={'hero-balance' + (balance > 0 ? ' due' : ' clear')}>
+          <span>{balance > 0 ? t(lang, 'totalDue') : t(lang, 'settled')}</span>
+          <strong>{rupees(Math.abs(balance))}</strong>
+        </div>
         {balance > 0 && b && (
-          <p className={b.daysDue >= 30 ? 'late' : 'muted'}>
+          <p className={'due-pill' + (b.daysDue >= 30 ? ' late' : '')}>
             {b.daysDue} {t(lang, 'daysDue')}
           </p>
         )}

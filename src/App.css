@@ -313,13 +313,36 @@ ul.people, ul.txns { list-style: none; margin: 0; padding: 0; }
 .wa { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--wa-bg); color: var(--wa-green); flex: none; }
 
 .avatar { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--on-brand); font-weight: 700; font-size: 0.9rem; }
-.avatar.big { width: 64px; height: 64px; font-size: 1.3rem; margin: 0 auto; }
+.avatar.big {
+  width: 84px; height: 84px; font-size: 1.7rem; margin: 0 auto;
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--saffron);
+}
 
 .back { border: 0; background: none; color: var(--maroon); font-weight: 700; padding: var(--space-3) 0; justify-self: start; min-height: 40px; }
 .hero { text-align: center; display: grid; gap: var(--space-4); }
 .hero h2 { margin: var(--space-2) 0 0; font-size: 1.3rem; }
-.due { margin: 0; font-size: 2rem; font-weight: 800; }
-.hero .muted, .hero .late { margin: 0; }
+.hero-balance {
+  display: grid; gap: var(--space-1); margin-top: var(--space-2);
+  padding: var(--space-7) var(--space-6); border-radius: var(--radius);
+}
+.hero-balance.due { background: var(--red-tint); }
+.hero-balance.clear { background: var(--green-tint); }
+.hero-balance span {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--muted);
+}
+.hero-balance strong {
+  font-size: 2.3rem; line-height: 1.1; font-variant-numeric: tabular-nums;
+}
+.hero-balance.due strong { color: var(--red); }
+.hero-balance.clear strong { color: var(--green); }
+.due-pill {
+  justify-self: center; margin: 0; display: inline-flex; align-items: center;
+  min-height: 30px; padding: 0 var(--space-6); border-radius: var(--radius-pill);
+  background: var(--bg); border: 1px solid var(--line);
+  color: var(--muted); font-size: 0.8rem; font-weight: 600;
+}
+.due-pill.late { background: var(--red-tint); border-color: transparent; color: var(--red); }
 .preview {
   text-align: left; white-space: pre-wrap; word-break: break-all; margin: var(--space-2) 0 0;
   background: var(--wa-bg); border-radius: var(--radius-md); padding: var(--space-5) var(--space-6);
