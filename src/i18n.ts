@@ -86,6 +86,13 @@ export function rupees(n: number): string {
   return '₹' + Math.round(n).toLocaleString('en-IN')
 }
 
+/** How many customers currently owe money, e.g. "12 customers owe". */
+export function customersOwe(lang: Lang, n: number): string {
+  if (lang === 'hi') return `${n} ग्राहक बाकी`
+  if (lang === 'gu') return `${n} ગ્રાહક બાકી`
+  return n === 1 ? '1 customer owes' : `${n} customers owe`
+}
+
 export function reminderText(
   lang: Lang,
   name: string,

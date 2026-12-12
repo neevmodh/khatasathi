@@ -19,7 +19,7 @@ import {
   type State,
   type Txn,
 } from './store'
-import { t, rupees, speechLang, reminderText, whatsappUrl, ago, upiLink } from './i18n'
+import { t, rupees, speechLang, reminderText, whatsappUrl, ago, upiLink, customersOwe } from './i18n'
 import './App.css'
 
 type Tab = 'home' | 'customers' | 'insights' | 'settings'
@@ -132,6 +132,7 @@ function Home({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
   const known = useMemo(() => Object.keys(s.customers), [s])
   const today = startOfDay()
   const totalDue = bal.reduce((a, b) => a + Math.max(0, b.balance), 0)
+  const owing = bal.filter((b) => b.balance > 0).length
   const todayTx = s.txns.filter((x) => x.at >= today)
   const givenToday = todayTx.filter((x) => x.type === 'credit').reduce((a, b) => a + b.amount, 0)
   const gotToday = todayTx.filter((x) => x.type === 'payment').reduce((a, b) => a + b.amount, 0)
@@ -184,15 +185,26 @@ function Home({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
     <>
       <section className="stats">
         <div className="stat big">
-          <span>{t(lang, 'totalDue')}</span>
+          <span className="stat-label">{t(lang, 'totalDue')}</span>
           <strong>{rupees(totalDue)}</strong>
+          <small className="stat-sub">{customersOwe(lang, owing)}</small>
         </div>
         <div className="stat">
-          <span>{t(lang, 'givenToday')}</span>
+          <div className="stat-head">
+            <span className="stat-icon credit" aria-hidden>
+              <IconOut />
+            </span>
+            <span className="stat-label">{t(lang, 'givenToday')}</span>
+          </div>
           <strong className="red">{rupees(givenToday)}</strong>
         </div>
         <div className="stat">
-          <span>{t(lang, 'collectedToday')}</span>
+          <div className="stat-head">
+            <span className="stat-icon payment" aria-hidden>
+              <IconCheck />
+            </span>
+            <span className="stat-label">{t(lang, 'collectedToday')}</span>
+          </div>
           <strong className="green">{rupees(gotToday)}</strong>
         </div>
       </section>
@@ -541,11 +553,11 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
     <>
       <section className="stats">
         <div className="stat">
-          <span>{t(lang, 'recovery')}</span>
+          <span className="stat-label">{t(lang, 'recovery')}</span>
           <strong>{rate}%</strong>
         </div>
         <div className="stat">
-          <span>{t(lang, 'oldDues')}</span>
+          <span className="stat-label">{t(lang, 'oldDues')}</span>
           <strong className="red">{rupees(oldSum)}</strong>
         </div>
       </section>
@@ -683,6 +695,22 @@ function Avatar({ name, big }: { name: string; big?: boolean }) {
     >
       {initials}
     </span>
+  )
+}
+
+function IconOut() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M7 17a1 1 0 0 1-.7-1.7L15.6 6H9a1 1 0 1 1 0-2h8a1 1 0 0 1 1 1v8a1 1 0 1 1-2 0V7.4l-9.3 9.3A1 1 0 0 1 7 17Z" />
+    </svg>
+  )
+}
+
+function IconCheck() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.7 7.7-5.4 5.4a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 1 1 1.4-1.4l1.9 1.9 4.7-4.7a1 1 0 0 1 1.4 1.4Z" />
+    </svg>
   )
 }
 
