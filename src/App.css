@@ -29,6 +29,12 @@
   --new-ink: #9a6a00;
   --pulse-ring: rgba(179, 38, 30, 0.45);
   --pulse-ring-clear: rgba(179, 38, 30, 0);
+  --pulse-ring-soft: rgba(179, 38, 30, 0.1);
+  --pulse-ring-line: rgba(179, 38, 30, 0.18);
+  --mic-halo: rgba(139, 30, 63, 0.07);
+  --mic-halo-soft: rgba(139, 30, 63, 0.04);
+  --mic-ring-line: rgba(139, 30, 63, 0.12);
+  --mic-ring-line-soft: rgba(139, 30, 63, 0.08);
 
   /* Radii */
   --radius-xs: 9px;
@@ -55,6 +61,7 @@
   --shadow-logo: 0 2px 6px rgba(94, 17, 41, 0.28);
   --shadow-pill: 0 1px 3px rgba(94, 17, 41, 0.25);
   --shadow-mic: 0 8px 24px rgba(139, 30, 63, 0.3);
+  --shadow-mic-pressed: 0 3px 10px rgba(94, 17, 41, 0.4);
   --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.08);
 
   font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Gujarati', system-ui, -apple-system, sans-serif;
@@ -131,21 +138,46 @@ main { padding: var(--space-7) var(--space-7) 0; display: grid; gap: var(--space
   background: var(--card); border-radius: var(--radius); border: 1px solid var(--line);
   padding: var(--space-9) var(--space-8) var(--space-8); text-align: center;
 }
+.mic-wrap { position: relative; width: 96px; height: 96px; margin: 0 auto; }
+.mic-ring {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  box-shadow:
+    0 0 0 10px var(--mic-halo),
+    0 0 0 11px var(--mic-ring-line),
+    0 0 0 22px var(--mic-halo-soft),
+    0 0 0 23px var(--mic-ring-line-soft);
+  transition: box-shadow 200ms ease-out;
+}
+.mic-wrap.live .mic-ring {
+  box-shadow:
+    0 0 0 10px var(--pulse-ring-soft),
+    0 0 0 11px var(--pulse-ring-line),
+    0 0 0 22px var(--pulse-ring-soft),
+    0 0 0 23px var(--pulse-ring-line);
+}
 .mic {
+  position: relative; z-index: 1;
   width: 96px; height: 96px; border-radius: 50%; border: 0;
-  background: var(--maroon); color: var(--on-brand); display: grid; place-items: center; margin: 0 auto;
+  background: var(--maroon); color: var(--on-brand); display: grid; place-items: center;
   box-shadow: var(--shadow-mic);
-  transition: transform 160ms ease-out, background-color 160ms ease-out;
+  transition: transform 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
 }
 .mic svg { width: 42px; height: 42px; fill: currentColor; }
-.mic:active { transform: scale(0.96); }
+.mic:active:not(:disabled) { transform: scale(0.94); background: var(--maroon-dark); box-shadow: var(--shadow-mic-pressed); }
+.mic:disabled { opacity: 0.45; }
 .mic.live { background: var(--red); animation: pulse 1.2s ease-out infinite; }
 @keyframes pulse {
   0% { box-shadow: 0 0 0 0 var(--pulse-ring); }
   100% { box-shadow: 0 0 0 22px var(--pulse-ring-clear); }
 }
-@media (prefers-reduced-motion: reduce) { .mic.live { animation: none; } .mic { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mic.live { animation: none; } .mic, .mic-ring { transition: none; } }
 .hint { margin: var(--space-6) 0 var(--space-1); font-weight: 600; }
+.mic-lang {
+  display: inline-flex; align-items: center; margin-top: var(--space-2);
+  padding: 2px var(--space-4); border-radius: var(--radius-pill);
+  background: var(--bg); border: 1px solid var(--line); color: var(--muted);
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em;
+}
 .interim { margin: var(--space-2) 0; font-size: 1.1rem; color: var(--maroon); }
 .example { margin: var(--space-1) 0 0; color: var(--muted); font-size: 0.85rem; }
 .typed { display: flex; gap: var(--space-4); margin-top: var(--space-7); }
