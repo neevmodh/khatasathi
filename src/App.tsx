@@ -422,21 +422,49 @@ function CollectFirst({ s, onOpen }: { s: State; onOpen: (n: string) => void }) 
   )
 }
 
-function TxnList({ lang, txns, onOpen }: { lang: Lang; txns: Txn[]; onOpen?: (n: string) => void }) {
+function TxnList({
+  lang,
+  txns,
+  onOpen,
+  byMonth,
+  running,
+}: {
+  lang: Lang
+  txns: Txn[]
+  onOpen?: (n: string) => void
+  byMonth?: boolean
+  running?: boolean
+}) {
+  const ordered = useMemo(() => [...txns].sort((a, b) => b.at - a.at), [txns])
+  // Running balance: walk oldest-first, then show the balance after each entry.
+  const runningById = useMemo(() => {
+    const out = new Map<string, number>()
+    if (!running) return out
+    let sum = 0
+    for (const x of [...txns].sort((a, b) => a.at - b.at)) {
+      sum += x.type === 'credit' ? x.amount : -x.amount
+      out.set(x.id, sum)
+    }
+    return out
+  }, [txns, running])
+  const monthFmt = useMemo(
+    () => new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, { month: 'long', year: 'numeric' }),
+    [lang],
+  )
   const groups: { key: number; label: string; items: Txn[] }[] = []
-  for (const x of txns) {
+  for (const x of ordered) {
     const day = new Date(x.at)
     day.setHours(0, 0, 0, 0)
-    const key = day.getTime()
+    const key = byMonth ? day.getFullYear() * 12 + day.getMonth() : day.getTime()
     const last = groups[groups.length - 1]
     if (last && last.key === key) last.items.push(x)
-    else groups.push({ key, label: dayLabel(lang, x.at), items: [x] })
+    else groups.push({ key, label: byMonth ? monthFmt.format(x.at) : dayLabel(lang, x.at), items: [x] })
   }
   return (
     <>
       {groups.map((g) => (
         <div className="txn-group" key={g.key}>
-          <h3 className="txn-day">{g.label}</h3>
+          <h3 className={byMonth ? 'txn-month' : 'txn-day'}>{g.label}</h3>
           <ul className="txns">
             {g.items.map((x) => (
               <li key={x.id}>
@@ -450,10 +478,17 @@ function TxnList({ lang, txns, onOpen }: { lang: Lang; txns: Txn[]; onOpen?: (n:
                       {x.note ? ' · ' + x.note : ''} · {ago(lang, x.at)}
                     </small>
                   </span>
-                  <strong className={'amount ' + x.type}>
-                    {x.type === 'credit' ? '+' : '−'}
-                    {rupees(x.amount)}
-                  </strong>
+                  <span className="txn-right">
+                    <strong className={'amount ' + x.type}>
+                      {x.type === 'credit' ? '+' : '−'}
+                      {rupees(x.amount)}
+                    </strong>
+                    {byMonth && (
+                      <small className="running">
+                        {t(lang, 'balance')} {rupees(runningById.get(x.id) ?? 0)}
+                      </small>
+                    )}
+                  </span>
                 </button>
               </li>
             ))}
@@ -463,6 +498,7 @@ function TxnList({ lang, txns, onOpen }: { lang: Lang; txns: Txn[]; onOpen?: (n:
     </>
   )
 }
+
 
 type Filter = 'all' | 'due' | 'settled'
 type Sort = 'collect' | 'highest' | 'az'
@@ -628,7 +664,7 @@ function CustomerPage({ name, s, onBack }: { name: string; s: State; onBack: () 
       <AddEntry lang={lang} name={name} />
       <section className="card">
         <h2>{t(lang, 'history')}</h2>
-        <TxnList lang={lang} txns={txns} />
+        <TxnList lang={lang} txns={txns} byMonth running />
       </section>
     </>
   )

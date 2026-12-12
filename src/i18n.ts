@@ -71,6 +71,7 @@ const STR = {
   lastActivity: { hi: 'अंतिम लेन-देन', gu: 'છેલ્લો વ્યવહાર', en: 'Last activity' },
   phone: { hi: 'मोबाइल नंबर', gu: 'મોબાઇલ નંબર', en: 'Mobile number' },
   history: { hi: 'लेन-देन', gu: 'લેવડ-દેવડ', en: 'History' },
+  balance: { hi: 'बाकी', gu: 'બાકી', en: 'Balance' },
   settleAll: { hi: 'पूरा जमा', gu: 'પૂરું જમા', en: 'Mark fully paid' },
   addEntry: { hi: 'नई एंट्री जोड़ें', gu: 'નવી એન્ટ્રી ઉમેરો', en: 'Add an entry' },
   add: { hi: 'जोड़ें', gu: 'ઉમેરો', en: 'Add' },
