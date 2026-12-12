@@ -82,6 +82,7 @@ const STR = {
   shopName: { hi: 'दुकान का नाम', gu: 'દુકાનનું નામ', en: 'Shop name' },
   upi: { hi: 'आपकी UPI ID', gu: 'તમારી UPI ID', en: 'Your UPI ID' },
   language: { hi: 'भाषा', gu: 'ભાષા', en: 'Language' },
+  sections: { hi: 'अनुभाग', gu: 'વિભાગો', en: 'Sections' },
   exportCsv: { hi: 'CSV डाउनलोड', gu: 'CSV ડાઉનલોડ', en: 'Download CSV' },
   clearAll: { hi: 'सब मिटाएँ', gu: 'બધું ભૂંસો', en: 'Erase all data' },
   offline: {

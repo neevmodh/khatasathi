@@ -79,25 +79,19 @@ export default function App() {
         )}
       </main>
 
-      <nav className="tabs" aria-label="Sections">
-        {(
-          [
-            ['home', '📒'],
-            ['customers', '👥'],
-            ['insights', '📊'],
-            ['settings', '⚙️'],
-          ] as [Tab, string][]
-        ).map(([k, icon]) => (
-          <button
-            key={k}
-            className={tab === k && !openCustomer ? 'on' : ''}
-            onClick={() => go(k)}
-            aria-current={tab === k && !openCustomer ? 'page' : undefined}
-          >
-            <span aria-hidden>{icon}</span>
-            {t(lang, k)}
-          </button>
-        ))}
+      <nav className="tabs" aria-label={t(lang, 'sections')}>
+        {(['home', 'customers', 'insights', 'settings'] as Tab[]).map((k) => {
+          const on = tab === k && !openCustomer
+          return (
+            <button key={k} className={on ? 'on' : ''} onClick={() => go(k)} aria-current={on ? 'page' : undefined}>
+              <span className="nav-icon" aria-hidden>
+                <span className="nav-pill" />
+                <TabIcon tab={k} />
+              </span>
+              <span className="nav-label">{t(lang, k)}</span>
+            </button>
+          )
+        })}
       </nav>
     </div>
   )
@@ -886,6 +880,54 @@ function Avatar({ name, big }: { name: string; big?: boolean }) {
     >
       {initials}
     </span>
+  )
+}
+
+function TabIcon({ tab }: { tab: Tab }) {
+  if (tab === 'home') return <IconBook />
+  if (tab === 'customers') return <IconUsers />
+  if (tab === 'insights') return <IconChart />
+  return <IconGear />
+}
+
+function IconBook() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M6 4.5h10.5A2.5 2.5 0 0 1 19 7v12.5H8A2.5 2.5 0 0 1 5.5 17V5" />
+      <path d="M5.5 17A2.5 2.5 0 0 1 8 14.5h11" />
+      <path d="M9 8.5h6" />
+    </svg>
+  )
+}
+
+function IconUsers() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <circle cx="9" cy="8.5" r="3.2" />
+      <path d="M3.5 19.5a5.5 5.5 0 0 1 11 0" />
+      <path d="M16.2 5.7a3.2 3.2 0 0 1 0 6.1" />
+      <path d="M17.6 14.7a5.5 5.5 0 0 1 2.9 4.8" />
+    </svg>
+  )
+}
+
+function IconChart() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M4 19.5h16" />
+      <path d="M7.5 16v-4.5" />
+      <path d="M12 16V7.5" />
+      <path d="M16.5 16v-6" />
+    </svg>
+  )
+}
+
+function IconGear() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="3.1" />
+      <path d="M12 3.6v2.2M12 18.2v2.2M4.9 7.7l1.9 1.1M17.2 15.2l1.9 1.1M4.9 16.3l1.9-1.1M17.2 8.8l1.9-1.1" />
+    </svg>
   )
 }
 
