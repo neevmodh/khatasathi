@@ -114,6 +114,10 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .lang button.on { background: var(--card); color: var(--maroon); font-weight: 700; box-shadow: var(--shadow-pill); }
 @media (prefers-reduced-motion: reduce) { .top, .lang button { transition: none; } }
 
+/* Grid children may not grow past the screen because of a long child (QR caption, message preview, inputs). */
+main > * { min-width: 0; }
+.card input, .add-entry input { min-width: 0; }
+
 main { padding: var(--space-7) var(--space-7) 0; display: grid; gap: var(--space-7); }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
