@@ -465,6 +465,7 @@ function TxnList({ lang, txns, onOpen }: { lang: Lang; txns: Txn[]; onOpen?: (n:
 }
 
 type Filter = 'all' | 'due' | 'settled'
+type Sort = 'collect' | 'highest' | 'az'
 
 const FILTERS: [Filter, Key][] = [
   ['all', 'filterAll'],
@@ -472,10 +473,17 @@ const FILTERS: [Filter, Key][] = [
   ['settled', 'settled'],
 ]
 
+const SORTS: [Sort, Key][] = [
+  ['collect', 'sortCollect'],
+  ['highest', 'sortHighest'],
+  ['az', 'sortAz'],
+]
+
 function Customers({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
   const lang = s.settings.lang
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  const [sort, setSort] = useState<Sort>('collect')
   const searched = balances(s).filter((b) => b.name.toLowerCase().includes(q.toLowerCase()))
   const isDue = (balance: number) => balance > 0
   const counts: Record<Filter, number> = {
@@ -483,9 +491,14 @@ function Customers({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
     due: searched.filter((b) => isDue(b.balance)).length,
     settled: searched.filter((b) => !isDue(b.balance)).length,
   }
-  const list = searched.filter((b) =>
-    filter === 'all' ? true : filter === 'due' ? isDue(b.balance) : !isDue(b.balance),
-  )
+  const list = searched
+    .filter((b) => (filter === 'all' ? true : filter === 'due' ? isDue(b.balance) : !isDue(b.balance)))
+    .sort((a, b) => {
+      if (sort === 'highest') return b.balance - a.balance
+      if (sort === 'az') return a.name.localeCompare(b.name, lang === 'en' ? 'en' : lang)
+      // Collect first: the same balance × days-overdue score the home screen uses.
+      return b.priority - a.priority || b.balance - a.balance
+    })
   return (
     <section className="card">
       <input
@@ -507,6 +520,18 @@ function Customers({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
             <span className="chip-count">{counts[k]}</span>
           </button>
         ))}
+      </div>
+      <div className="sortbar">
+        <span className="sortbar-label" aria-hidden>
+          {t(lang, 'sortBy')}
+        </span>
+        <div className="seg seg-3" role="group" aria-label={t(lang, 'sortBy')}>
+          {SORTS.map(([k, label]) => (
+            <button key={k} className={sort === k ? 'on' : ''} aria-pressed={sort === k} onClick={() => setSort(k)}>
+              {t(lang, label)}
+            </button>
+          ))}
+        </div>
       </div>
       {list.length === 0 && <p className="muted">{filter === 'all' ? t(lang, 'empty') : t(lang, 'noMatch')}</p>}
       <ul className="people">

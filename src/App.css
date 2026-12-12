@@ -336,6 +336,12 @@ ul.people, ul.txns { list-style: none; margin: 0; padding: 0; }
 }
 .chips button.on .chip-count { background: var(--brand-tint); color: var(--on-brand); }
 @media (prefers-reduced-motion: reduce) { .chips button { transition: none; } }
+
+.sortbar { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.sortbar-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.seg-3 { grid-template-columns: repeat(3, 1fr); }
+.seg-3 button { font-size: 0.78rem; padding: var(--space-4) var(--space-2); line-height: 1.2; }
+.seg-3 button.on { background: var(--maroon); color: var(--on-brand); }
 .legend { display: flex; gap: var(--space-8); font-size: 0.8rem; color: var(--muted); margin-bottom: var(--space-3); }
 .legend span { display: inline-flex; align-items: center; gap: var(--space-3); }
 .chart { width: 100%; height: auto; }
