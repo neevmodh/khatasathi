@@ -211,9 +211,22 @@ main { padding: var(--space-7) var(--space-7) 0; display: grid; gap: var(--space
 
 .draft {
   background: var(--card); border-radius: var(--radius); padding: var(--space-7); display: grid; gap: var(--space-6);
-  border: 2px solid var(--red); box-shadow: var(--shadow-card);
+  border: 1px solid var(--line); box-shadow: var(--shadow-card);
+  animation: draft-in 240ms ease-out;
 }
-.draft.payment { border-color: var(--green); }
+@keyframes draft-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .draft { animation: none; } }
+.draft-pill {
+  justify-self: start; display: inline-flex; align-items: center;
+  padding: var(--space-1) var(--space-5); border-radius: var(--radius-pill);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
+}
+.draft-pill.credit { background: var(--red-tint); color: var(--red); }
+.draft-pill.payment { background: var(--green-tint); color: var(--green); }
+.draft .amount-input { font-size: 1.6rem; font-weight: 700; min-height: 58px; font-variant-numeric: tabular-nums; }
 .heard { margin: 0; color: var(--muted); font-style: italic; }
 .ai { font-style: normal; color: var(--ai-ink); font-size: 0.8rem; margin-left: var(--space-2); }
 .draft label, .form label, .phone { display: grid; gap: var(--space-3); font-size: 0.85rem; color: var(--muted); text-align: left; }

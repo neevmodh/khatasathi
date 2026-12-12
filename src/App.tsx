@@ -323,6 +323,7 @@ function DraftCard({
   const isNew = draft.name && !known.includes(draft.name)
   return (
     <section className={'draft ' + draft.type} aria-live="polite">
+      <span className={'draft-pill ' + draft.type}>{t(lang, draft.type)}</span>
       <p className="heard">
         “{draft.heard}” {draft.byAi && <em className="ai">✨ {t(lang, 'aiHelped')}</em>}
       </p>
@@ -357,6 +358,7 @@ function DraftCard({
         <label>
           {t(lang, 'amount')}
           <input
+            className="amount-input"
             inputMode="numeric"
             value={draft.amount || ''}
             onChange={(e) => onChange({ amount: Number(e.target.value.replace(/\D/g, '')) })}
