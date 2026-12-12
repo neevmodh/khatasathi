@@ -4,7 +4,7 @@
 *"Ramesh ko 250 udhaar"*, in Hindi, Gujarati, Hinglish or English. KhataSathi writes the entry,
 tells them who to collect from first, and sends a WhatsApp reminder with a UPI QR code.
 
-🔗 **Live:** https://khatasathi-xi.vercel.app
+🔗 **Live:** https://khatasathi-xi.vercel.app · 🎬 **Demo video:** https://khatasathi-xi.vercel.app/demo.mp4
 🏁 Built for **Rack It Up 2026**, theme: **Local Business & Commerce**. Team **Beyond Logic**.
 
 ## The problem
