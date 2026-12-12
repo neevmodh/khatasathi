@@ -19,7 +19,7 @@ import {
   type State,
   type Txn,
 } from './store'
-import { t, rupees, speechLang, reminderText, whatsappUrl, ago, upiLink, customersOwe, dayLabel } from './i18n'
+import { t, rupees, speechLang, reminderText, whatsappUrl, ago, upiLink, customersOwe, dayLabel, type Key } from './i18n'
 import './App.css'
 
 type Tab = 'home' | 'customers' | 'insights' | 'settings'
@@ -464,10 +464,28 @@ function TxnList({ lang, txns, onOpen }: { lang: Lang; txns: Txn[]; onOpen?: (n:
   )
 }
 
+type Filter = 'all' | 'due' | 'settled'
+
+const FILTERS: [Filter, Key][] = [
+  ['all', 'filterAll'],
+  ['due', 'filterDue'],
+  ['settled', 'settled'],
+]
+
 function Customers({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
   const lang = s.settings.lang
   const [q, setQ] = useState('')
-  const list = balances(s).filter((b) => b.name.toLowerCase().includes(q.toLowerCase()))
+  const [filter, setFilter] = useState<Filter>('all')
+  const searched = balances(s).filter((b) => b.name.toLowerCase().includes(q.toLowerCase()))
+  const isDue = (balance: number) => balance > 0
+  const counts: Record<Filter, number> = {
+    all: searched.length,
+    due: searched.filter((b) => isDue(b.balance)).length,
+    settled: searched.filter((b) => !isDue(b.balance)).length,
+  }
+  const list = searched.filter((b) =>
+    filter === 'all' ? true : filter === 'due' ? isDue(b.balance) : !isDue(b.balance),
+  )
   return (
     <section className="card">
       <input
@@ -477,7 +495,20 @@ function Customers({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
-      {list.length === 0 && <p className="muted">{t(lang, 'empty')}</p>}
+      <div className="chips" role="group" aria-label={t(lang, 'customers')}>
+        {FILTERS.map(([k, label]) => (
+          <button
+            key={k}
+            className={filter === k ? 'on' : ''}
+            aria-pressed={filter === k}
+            onClick={() => setFilter(k)}
+          >
+            {t(lang, label)}
+            <span className="chip-count">{counts[k]}</span>
+          </button>
+        ))}
+      </div>
+      {list.length === 0 && <p className="muted">{filter === 'all' ? t(lang, 'empty') : t(lang, 'noMatch')}</p>}
       <ul className="people">
         {list.map((b) => (
           <li key={b.name}>

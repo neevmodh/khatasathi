@@ -319,7 +319,23 @@ ul.people, ul.txns { list-style: none; margin: 0; padding: 0; }
 }
 
 
-.search { margin-bottom: var(--space-3); }
+.search { margin-bottom: var(--space-5); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4); }
+.chips button {
+  display: inline-flex; align-items: center; gap: var(--space-3);
+  min-height: 44px; padding: 0 var(--space-7);
+  border-radius: var(--radius-pill); border: 1px solid var(--field-border);
+  background: var(--card); color: var(--muted); font-size: 0.85rem; font-weight: 600;
+  transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+}
+.chips button.on { background: var(--maroon); border-color: var(--maroon); color: var(--on-brand); }
+.chip-count {
+  padding: 1px var(--space-3); border-radius: var(--radius-pill);
+  background: var(--bg); color: var(--muted);
+  font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.chips button.on .chip-count { background: var(--brand-tint); color: var(--on-brand); }
+@media (prefers-reduced-motion: reduce) { .chips button { transition: none; } }
 .legend { display: flex; gap: var(--space-8); font-size: 0.8rem; color: var(--muted); margin-bottom: var(--space-3); }
 .legend span { display: inline-flex; align-items: center; gap: var(--space-3); }
 .chart { width: 100%; height: auto; }

@@ -57,6 +57,13 @@ const STR = {
     en: "Didn't catch that. Say the name and the amount again.",
   },
   search: { hi: 'ग्राहक खोजें', gu: 'ગ્રાહક શોધો', en: 'Search customers' },
+  filterAll: { hi: 'सभी', gu: 'બધા', en: 'All' },
+  filterDue: { hi: 'बाकी', gu: 'બાકી', en: 'Due' },
+  noMatch: {
+    hi: 'इस फ़िल्टर में कोई ग्राहक नहीं।',
+    gu: 'આ ફિલ્ટરમાં કોઈ ગ્રાહક નથી.',
+    en: 'No customers in this filter.',
+  },
   phone: { hi: 'मोबाइल नंबर', gu: 'મોબાઇલ નંબર', en: 'Mobile number' },
   history: { hi: 'लेन-देन', gu: 'લેવડ-દેવડ', en: 'History' },
   settleAll: { hi: 'पूरा जमा', gu: 'પૂરું જમા', en: 'Mark fully paid' },
