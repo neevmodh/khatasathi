@@ -1,0 +1,686 @@
+import { useEffect, useMemo, useState } from 'react'
+import QRCode from 'qrcode'
+import { parseEntry, type ParsedEntry, type EntryType } from './parser'
+import { aiParse } from './ai'
+import { useSpeech } from './speech'
+import {
+  useStore,
+  addTxn,
+  deleteTxn,
+  setPhone,
+  updateSettings,
+  replaceAll,
+  resetAll,
+  balances,
+  dailySeries,
+  demoState,
+  startOfDay,
+  type Lang,
+  type State,
+  type Txn,
+} from './store'
+import { t, rupees, speechLang, reminderText, whatsappUrl, ago, upiLink } from './i18n'
+import './App.css'
+
+type Tab = 'home' | 'customers' | 'insights' | 'settings'
+type Draft = ParsedEntry & { heard: string; byAi: boolean; source: 'voice' | 'text' }
+
+export default function App() {
+  const s = useStore()
+  const lang = s.settings.lang
+  const [tab, setTab] = useState<Tab>('home')
+  const [openCustomer, setOpenCustomer] = useState<string | null>(null)
+
+  const go = (next: Tab) => {
+    setOpenCustomer(null)
+    setTab(next)
+    window.scrollTo(0, 0)
+  }
+  const open = (name: string) => {
+    setOpenCustomer(name)
+    window.scrollTo(0, 0)
+  }
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div className="brand">
+          <span className="logo" aria-hidden>
+            ₹
+          </span>
+          <div>
+            <h1>KhataSathi</h1>
+            <p>{s.settings.shopName || t(lang, 'tagline')}</p>
+          </div>
+        </div>
+        <LangSwitch lang={lang} />
+      </header>
+
+      <main>
+        {openCustomer ? (
+          <CustomerPage key={openCustomer} name={openCustomer} s={s} onBack={() => setOpenCustomer(null)} />
+        ) : tab === 'home' ? (
+          <Home s={s} onOpen={open} />
+        ) : tab === 'customers' ? (
+          <Customers s={s} onOpen={open} />
+        ) : tab === 'insights' ? (
+          <Insights s={s} onOpen={open} />
+        ) : (
+          <SettingsPage s={s} />
+        )}
+      </main>
+
+      <nav className="tabs" aria-label="Sections">
+        {(
+          [
+            ['home', '📒'],
+            ['customers', '👥'],
+            ['insights', '📊'],
+            ['settings', '⚙️'],
+          ] as [Tab, string][]
+        ).map(([k, icon]) => (
+          <button
+            key={k}
+            className={tab === k && !openCustomer ? 'on' : ''}
+            onClick={() => go(k)}
+            aria-current={tab === k && !openCustomer ? 'page' : undefined}
+          >
+            <span aria-hidden>{icon}</span>
+            {t(lang, k)}
+          </button>
+        ))}
+      </nav>
+    </div>
+  )
+}
+
+function LangSwitch({ lang }: { lang: Lang }) {
+  return (
+    <div className="lang" role="group" aria-label="Language">
+      {(
+        [
+          ['hi', 'हिं'],
+          ['gu', 'ગુ'],
+          ['en', 'EN'],
+        ] as [Lang, string][]
+      ).map(([k, label]) => (
+        <button
+          key={k}
+          className={lang === k ? 'on' : ''}
+          aria-pressed={lang === k}
+          onClick={() => updateSettings({ lang: k })}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Home({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
+  const lang = s.settings.lang
+  const bal = useMemo(() => balances(s), [s])
+  const known = useMemo(() => Object.keys(s.customers), [s])
+  const today = startOfDay()
+  const totalDue = bal.reduce((a, b) => a + Math.max(0, b.balance), 0)
+  const todayTx = s.txns.filter((x) => x.at >= today)
+  const givenToday = todayTx.filter((x) => x.type === 'credit').reduce((a, b) => a + b.amount, 0)
+  const gotToday = todayTx.filter((x) => x.type === 'payment').reduce((a, b) => a + b.amount, 0)
+
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [typed, setTyped] = useState('')
+  const [msg, setMsg] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [lastSaved, setLastSaved] = useState<Txn | null>(null)
+
+  const understand = async (text: string, source: 'voice' | 'text') => {
+    setMsg(null)
+    let p = parseEntry(text, known)
+    let byAi = false
+    // The offline parser handles most sentences; only unclear ones go to the optional AI.
+    if (!p || p.confidence < 0.8 || !p.amount || !p.name) {
+      setBusy(true)
+      const ai = await aiParse(text, known)
+      setBusy(false)
+      if (ai) {
+        p = ai
+        byAi = true
+      }
+    }
+    if (!p) {
+      setMsg(t(lang, 'didntCatch'))
+      return
+    }
+    setDraft({ ...p, heard: text, byAi, source })
+  }
+
+  const speech = useSpeech(speechLang[lang], (text) => understand(text, 'voice'))
+
+  const save = () => {
+    if (!draft || !draft.name.trim() || !(draft.amount > 0)) return
+    const txn = addTxn({
+      name: draft.name.trim(),
+      amount: draft.amount,
+      type: draft.type,
+      note: draft.note,
+      source: draft.source,
+    })
+    setLastSaved(txn)
+    setDraft(null)
+    setTyped('')
+    setTimeout(() => setLastSaved((cur) => (cur?.id === txn.id ? null : cur)), 6000)
+  }
+
+  return (
+    <>
+      <section className="stats">
+        <div className="stat big">
+          <span>{t(lang, 'totalDue')}</span>
+          <strong>{rupees(totalDue)}</strong>
+        </div>
+        <div className="stat">
+          <span>{t(lang, 'givenToday')}</span>
+          <strong className="red">{rupees(givenToday)}</strong>
+        </div>
+        <div className="stat">
+          <span>{t(lang, 'collectedToday')}</span>
+          <strong className="green">{rupees(gotToday)}</strong>
+        </div>
+      </section>
+
+      <section className="capture">
+        <button
+          className={'mic' + (speech.listening ? ' live' : '')}
+          onClick={speech.listening ? speech.stop : speech.start}
+          disabled={!speech.supported}
+          aria-label={t(lang, 'tapToSpeak')}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z" />
+          </svg>
+        </button>
+        <p className="hint">
+          {speech.listening ? t(lang, 'listening') : speech.supported ? t(lang, 'tapToSpeak') : t(lang, 'noSpeech')}
+        </p>
+        {speech.listening && speech.interim && <p className="interim">“{speech.interim}”</p>}
+        {!speech.listening && <p className="example">{t(lang, 'example')}</p>}
+        <form
+          className="typed"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (typed.trim()) understand(typed, 'text')
+          }}
+        >
+          <input
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder={t(lang, 'orType')}
+            aria-label={t(lang, 'orType')}
+          />
+          <button type="submit" disabled={!typed.trim() || busy} aria-label="Go">
+            {busy ? '…' : '→'}
+          </button>
+        </form>
+        {msg && <p className="warn">{msg}</p>}
+        {speech.error && <p className="warn">Mic: {speech.error}</p>}
+      </section>
+
+      {draft && (
+        <DraftCard
+          lang={lang}
+          draft={draft}
+          known={known}
+          onChange={(d) => setDraft({ ...draft, ...d })}
+          onSave={save}
+          onCancel={() => setDraft(null)}
+        />
+      )}
+
+      {lastSaved && (
+        <div className="toast" role="status">
+          <span>
+            ✓ {lastSaved.name} · {t(lang, lastSaved.type)} {rupees(lastSaved.amount)}
+          </span>
+          <button
+            onClick={() => {
+              deleteTxn(lastSaved.id)
+              setLastSaved(null)
+            }}
+          >
+            {t(lang, 'undo')}
+          </button>
+        </div>
+      )}
+
+      {s.txns.length === 0 ? (
+        <section className="empty">
+          <p>{t(lang, 'empty')}</p>
+          <button className="ghost" onClick={() => replaceAll(demoState())}>
+            {t(lang, 'loadDemo')}
+          </button>
+        </section>
+      ) : (
+        <>
+          <CollectFirst s={s} onOpen={onOpen} />
+          <section className="card">
+            <h2>{t(lang, 'recent')}</h2>
+            <TxnList lang={lang} txns={s.txns.slice(0, 8)} onOpen={onOpen} />
+          </section>
+        </>
+      )}
+    </>
+  )
+}
+
+function DraftCard({
+  lang,
+  draft,
+  known,
+  onChange,
+  onSave,
+  onCancel,
+}: {
+  lang: Lang
+  draft: Draft
+  known: string[]
+  onChange: (d: Partial<Draft>) => void
+  onSave: () => void
+  onCancel: () => void
+}) {
+  const isNew = draft.name && !known.includes(draft.name)
+  return (
+    <section className={'draft ' + draft.type} aria-live="polite">
+      <p className="heard">
+        “{draft.heard}” {draft.byAi && <em className="ai">✨ {t(lang, 'aiHelped')}</em>}
+      </p>
+      <div className="seg" role="group">
+        {(['credit', 'payment'] as EntryType[]).map((k) => (
+          <button
+            key={k}
+            className={draft.type === k ? 'on ' + k : ''}
+            aria-pressed={draft.type === k}
+            onClick={() => onChange({ type: k })}
+          >
+            {t(lang, k)}
+          </button>
+        ))}
+      </div>
+      <label>
+        {t(lang, 'name')}
+        <input
+          value={draft.name}
+          list="known-names"
+          onChange={(e) => onChange({ name: e.target.value })}
+          autoFocus={!draft.name}
+        />
+        <datalist id="known-names">
+          {known.map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
+        {isNew && <small className="new">+ new customer · {t(lang, 'checkName')}</small>}
+      </label>
+      <div className="two">
+        <label>
+          {t(lang, 'amount')}
+          <input
+            inputMode="numeric"
+            value={draft.amount || ''}
+            onChange={(e) => onChange({ amount: Number(e.target.value.replace(/\D/g, '')) })}
+          />
+        </label>
+        <label>
+          {t(lang, 'note')}
+          <input value={draft.note} onChange={(e) => onChange({ note: e.target.value })} />
+        </label>
+      </div>
+      <div className="row">
+        <button className="ghost" onClick={onCancel}>
+          {t(lang, 'cancel')}
+        </button>
+        <button className="primary" onClick={onSave} disabled={!draft.name.trim() || !(draft.amount > 0)}>
+          {t(lang, 'save')} · {rupees(draft.amount || 0)}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function CollectFirst({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
+  const lang = s.settings.lang
+  const top = balances(s)
+    .filter((b) => b.balance > 0)
+    .slice(0, 3)
+  if (!top.length) return null
+  return (
+    <section className="card">
+      <h2>🎯 {t(lang, 'collectFirst')}</h2>
+      <ul className="people">
+        {top.map((b) => (
+          <li key={b.name}>
+            <button className="person" onClick={() => onOpen(b.name)}>
+              <Avatar name={b.name} />
+              <span className="who">
+                <b>{b.name}</b>
+                <small className={b.daysDue >= 30 ? 'late' : ''}>
+                  {b.daysDue} {t(lang, 'daysDue')}
+                </small>
+              </span>
+              <strong className="red">{rupees(b.balance)}</strong>
+            </button>
+            {b.phone && (
+              <a
+                className="wa"
+                href={whatsappUrl(b.phone, reminderText(lang, b.name, b.balance, s.settings.shopName, s.settings.upiId))}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${t(lang, 'remind')}: ${b.name}`}
+              >
+                <WaIcon />
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function TxnList({ lang, txns, onOpen }: { lang: Lang; txns: Txn[]; onOpen?: (n: string) => void }) {
+  return (
+    <ul className="txns">
+      {txns.map((x) => (
+        <li key={x.id}>
+          <button className="txn" onClick={() => onOpen?.(x.name)} disabled={!onOpen}>
+            <span className={'dot ' + x.type} aria-hidden />
+            <span className="who">
+              <b>{x.name}</b>
+              <small>
+                {x.source === 'voice' ? '🎙 ' : ''}
+                {t(lang, x.type)}
+                {x.note ? ' · ' + x.note : ''} · {ago(lang, x.at)}
+              </small>
+            </span>
+            <strong className={x.type === 'credit' ? 'red' : 'green'}>
+              {x.type === 'credit' ? '+' : '−'}
+              {rupees(x.amount)}
+            </strong>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Customers({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
+  const lang = s.settings.lang
+  const [q, setQ] = useState('')
+  const list = balances(s).filter((b) => b.name.toLowerCase().includes(q.toLowerCase()))
+  return (
+    <section className="card">
+      <input
+        className="search"
+        placeholder={t(lang, 'search')}
+        aria-label={t(lang, 'search')}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {list.length === 0 && <p className="muted">{t(lang, 'empty')}</p>}
+      <ul className="people">
+        {list.map((b) => (
+          <li key={b.name}>
+            <button className="person" onClick={() => onOpen(b.name)}>
+              <Avatar name={b.name} />
+              <span className="who">
+                <b>{b.name}</b>
+                <small className={b.daysDue >= 30 ? 'late' : ''}>
+                  {b.balance > 0 ? `${b.daysDue} ${t(lang, 'daysDue')}` : t(lang, 'settled')}
+                </small>
+              </span>
+              <strong className={b.balance > 0 ? 'red' : 'green'}>{rupees(Math.abs(b.balance))}</strong>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function CustomerPage({ name, s, onBack }: { name: string; s: State; onBack: () => void }) {
+  const lang = s.settings.lang
+  const b = balances(s).find((x) => x.name === name)
+  const [ph, setPh] = useState(s.customers[name]?.phone ?? '')
+  const txns = s.txns.filter((x) => x.name === name)
+  const balance = b?.balance ?? 0
+  const msg = reminderText(lang, name, balance, s.settings.shopName, s.settings.upiId)
+  const phoneOk = ph.replace(/\D/g, '').length >= 10
+  return (
+    <>
+      <button className="back" onClick={onBack}>
+        ← {t(lang, 'back')}
+      </button>
+      <section className="card hero">
+        <Avatar name={name} big />
+        <h2>{name}</h2>
+        <p className={balance > 0 ? 'due red' : 'due green'}>{balance > 0 ? rupees(balance) : t(lang, 'settled')}</p>
+        {balance > 0 && b && (
+          <p className={b.daysDue >= 30 ? 'late' : 'muted'}>
+            {b.daysDue} {t(lang, 'daysDue')}
+          </p>
+        )}
+        <label className="phone">
+          {t(lang, 'phone')}
+          <input
+            inputMode="tel"
+            value={ph}
+            placeholder="98XXXXXXXX"
+            onChange={(e) => setPh(e.target.value)}
+            onBlur={() => setPhone(name, ph.trim())}
+          />
+        </label>
+        {balance > 0 && (
+          <div className="row">
+            {phoneOk ? (
+              <a
+                className="primary wa-btn"
+                href={whatsappUrl(ph, msg)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setPhone(name, ph.trim())}
+              >
+                <WaIcon /> {t(lang, 'remind')}
+              </a>
+            ) : (
+              <button className="primary wa-btn" disabled>
+                <WaIcon /> {t(lang, 'remind')}
+              </button>
+            )}
+            <button
+              className="ghost"
+              onClick={() => addTxn({ name, amount: balance, type: 'payment', note: '', source: 'manual' })}
+            >
+              ✓ {t(lang, 'settleAll')}
+            </button>
+          </div>
+        )}
+        {balance > 0 && s.settings.upiId && (
+          <UpiQr link={upiLink(s.settings.upiId, s.settings.shopName, balance, name)} label={`${t(lang, 'scanToPay')} ${rupees(balance)}`} />
+        )}
+        {balance > 0 && <pre className="preview">{msg}</pre>}
+      </section>
+      <section className="card">
+        <h2>{t(lang, 'history')}</h2>
+        <TxnList lang={lang} txns={txns} />
+      </section>
+    </>
+  )
+}
+
+function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
+  const lang = s.settings.lang
+  const series = dailySeries(s, 7)
+  const max = Math.max(1, ...series.flatMap((d) => [d.credit, d.payment]))
+  const bal = balances(s)
+  const given = s.txns.filter((x) => x.type === 'credit').reduce((a, b) => a + b.amount, 0)
+  const got = s.txns.filter((x) => x.type === 'payment').reduce((a, b) => a + b.amount, 0)
+  const rate = given ? Math.round((got / given) * 100) : 0
+  const old = bal.filter((b) => b.balance > 0 && b.daysDue >= 30)
+  const oldSum = old.reduce((a, b) => a + b.balance, 0)
+  const dayFmt = new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : lang + '-IN', { weekday: 'short' })
+  const H = 120
+  return (
+    <>
+      <section className="stats">
+        <div className="stat">
+          <span>{t(lang, 'recovery')}</span>
+          <strong>{rate}%</strong>
+        </div>
+        <div className="stat">
+          <span>{t(lang, 'oldDues')}</span>
+          <strong className="red">{rupees(oldSum)}</strong>
+        </div>
+      </section>
+      <section className="card">
+        <h2>{t(lang, 'last7')}</h2>
+        <div className="legend">
+          <span>
+            <i className="dot credit" /> {t(lang, 'credit')}
+          </span>
+          <span>
+            <i className="dot payment" /> {t(lang, 'payment')}
+          </span>
+        </div>
+        <svg className="chart" viewBox={`0 0 ${series.length * 44} ${H + 22}`} role="img" aria-label={t(lang, 'last7')}>
+          {series.map((d, i) => {
+            const hc = (d.credit / max) * H
+            const hp = (d.payment / max) * H
+            const x = i * 44 + 6
+            return (
+              <g key={d.day}>
+                <rect x={x} y={H - hc} width={15} height={Math.max(hc, 1)} rx={3} className="bar-credit">
+                  <title>{`${t(lang, 'credit')} ${rupees(d.credit)}`}</title>
+                </rect>
+                <rect x={x + 17} y={H - hp} width={15} height={Math.max(hp, 1)} rx={3} className="bar-payment">
+                  <title>{`${t(lang, 'payment')} ${rupees(d.payment)}`}</title>
+                </rect>
+                <text x={x + 16} y={H + 16} textAnchor="middle">
+                  {dayFmt.format(d.day)}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      </section>
+      {old.length > 0 && (
+        <section className="card">
+          <h2>⏳ {t(lang, 'oldDues')}</h2>
+          <ul className="people">
+            {old.map((b) => (
+              <li key={b.name}>
+                <button className="person" onClick={() => onOpen(b.name)}>
+                  <Avatar name={b.name} />
+                  <span className="who">
+                    <b>{b.name}</b>
+                    <small className="late">
+                      {b.daysDue} {t(lang, 'daysDue')}
+                    </small>
+                  </span>
+                  <strong className="red">{rupees(b.balance)}</strong>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )
+}
+
+function SettingsPage({ s }: { s: State }) {
+  const lang = s.settings.lang
+  const exportCsv = () => {
+    const rows = [['date', 'name', 'type', 'amount', 'note']]
+    for (const x of [...s.txns].reverse()) rows.push([new Date(x.at).toISOString(), x.name, x.type, String(x.amount), x.note])
+    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(',')).join('\n')
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }))
+    a.download = 'khata.csv'
+    a.click()
+  }
+  return (
+    <section className="card form">
+      <label>
+        {t(lang, 'shopName')}
+        <input value={s.settings.shopName} onChange={(e) => updateSettings({ shopName: e.target.value })} />
+      </label>
+      <label>
+        {t(lang, 'upi')}
+        <input
+          value={s.settings.upiId}
+          placeholder="name@upi"
+          onChange={(e) => updateSettings({ upiId: e.target.value.trim() })}
+        />
+      </label>
+      <p className="muted">🔒 {t(lang, 'offline')}</p>
+      <div className="row">
+        <button className="ghost" onClick={exportCsv} disabled={!s.txns.length}>
+          ⬇ {t(lang, 'exportCsv')}
+        </button>
+        <button className="ghost" onClick={() => replaceAll(demoState())}>
+          {t(lang, 'loadDemo')}
+        </button>
+      </div>
+      <button
+        className="danger"
+        onClick={() => {
+          if (window.confirm(t(lang, 'clearAll') + '?')) resetAll()
+        }}
+      >
+        {t(lang, 'clearAll')}
+      </button>
+    </section>
+  )
+}
+
+function UpiQr({ link, label }: { link: string; label: string }) {
+  const [src, setSrc] = useState('')
+  useEffect(() => {
+    QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: '#1d1a1c', light: '#ffffff' } }).then(setSrc)
+  }, [link])
+  if (!src) return null
+  return (
+    <div className="qr">
+      <img src={src} alt={label} />
+      <small>{label}</small>
+    </div>
+  )
+}
+
+const AVATAR_COLORS = ['#8b1e3f', '#b4511a', '#2f6b4f', '#5b3f8c', '#1f5f7a', '#7d5a00']
+function Avatar({ name, big }: { name: string; big?: boolean }) {
+  const initials = name
+    .split(' ')
+    .map((p) => [...p][0] ?? '')
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
+  let h = 0
+  for (const c of name) h = (h * 31 + (c.codePointAt(0) ?? 0)) >>> 0
+  return (
+    <span
+      className={'avatar' + (big ? ' big' : '')}
+      style={{ background: AVATAR_COLORS[h % AVATAR_COLORS.length] }}
+      aria-hidden
+    >
+      {initials}
+    </span>
+  )
+}
+
+function WaIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden fill="currentColor">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.9 2 4.7 4.7 0 0 0 1 2.5 10.7 10.7 0 0 0 4.1 3.6c1.5.7 2.1.7 2.9.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.3Z" />
+    </svg>
+  )
+}
