@@ -544,6 +544,12 @@ function Customers({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
                 <small className={b.daysDue >= 30 ? 'late' : ''}>
                   {b.balance > 0 ? `${b.daysDue} ${t(lang, 'daysDue')}` : t(lang, 'settled')}
                 </small>
+                <small className="last">
+                  {b.balance > 0 && b.daysDue >= 30 && (
+                    <i className="aged-dot" role="img" aria-label={t(lang, 'oldDues')} />
+                  )}
+                  {t(lang, 'lastActivity')} · {ago(lang, b.lastActivityAt)}
+                </small>
               </span>
               <strong className={b.balance > 0 ? 'red' : 'green'}>{rupees(Math.abs(b.balance))}</strong>
             </button>

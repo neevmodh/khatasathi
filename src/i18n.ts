@@ -68,6 +68,7 @@ const STR = {
   sortCollect: { hi: 'पहले वसूलें', gu: 'પહેલાં વસૂલો', en: 'Collect first' },
   sortHighest: { hi: 'सबसे ज़्यादा बाकी', gu: 'સૌથી વધુ બાકી', en: 'Highest due' },
   sortAz: { hi: 'अ–ह', gu: 'અ–હ', en: 'A–Z' },
+  lastActivity: { hi: 'अंतिम लेन-देन', gu: 'છેલ્લો વ્યવહાર', en: 'Last activity' },
   phone: { hi: 'मोबाइल नंबर', gu: 'મોબાઇલ નંબર', en: 'Mobile number' },
   history: { hi: 'लेन-देन', gu: 'લેવડ-દેવડ', en: 'History' },
   settleAll: { hi: 'पूरा जमा', gu: 'પૂરું જમા', en: 'Mark fully paid' },
