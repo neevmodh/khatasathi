@@ -240,6 +240,12 @@ main { padding: var(--space-7) var(--space-7) 0; display: grid; gap: var(--space
 .seg button.on.credit { background: var(--red); color: var(--on-brand); }
 .seg button.on.payment { background: var(--green); color: var(--on-brand); }
 
+.add-entry { display: grid; gap: var(--space-5); }
+.add-entry h2 { margin: 0; }
+.add-entry form { display: grid; gap: var(--space-5); }
+.add-entry .amount-input { font-size: 1.3rem; font-weight: 700; min-height: 52px; font-variant-numeric: tabular-nums; }
+.add-entry label { display: grid; gap: var(--space-3); font-size: 0.85rem; color: var(--muted); text-align: left; }
+
 .row { display: flex; gap: var(--space-5); flex-wrap: wrap; }
 .row > * { flex: 1; }
 .primary, .ghost, .danger {

@@ -72,6 +72,8 @@ const STR = {
   phone: { hi: 'मोबाइल नंबर', gu: 'મોબાઇલ નંબર', en: 'Mobile number' },
   history: { hi: 'लेन-देन', gu: 'લેવડ-દેવડ', en: 'History' },
   settleAll: { hi: 'पूरा जमा', gu: 'પૂરું જમા', en: 'Mark fully paid' },
+  addEntry: { hi: 'नई एंट्री जोड़ें', gu: 'નવી એન્ટ્રી ઉમેરો', en: 'Add an entry' },
+  add: { hi: 'जोड़ें', gu: 'ઉમેરો', en: 'Add' },
   back: { hi: 'वापस', gu: 'પાછા', en: 'Back' },
   last7: { hi: 'पिछले 7 दिन', gu: 'છેલ્લા 7 દિવસ', en: 'Last 7 days' },
   recovery: { hi: 'वसूली दर', gu: 'વસૂલી દર', en: 'Recovery rate' },

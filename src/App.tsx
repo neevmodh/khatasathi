@@ -625,11 +625,70 @@ function CustomerPage({ name, s, onBack }: { name: string; s: State; onBack: () 
         )}
         {balance > 0 && <pre className="preview">{msg}</pre>}
       </section>
+      <AddEntry lang={lang} name={name} />
       <section className="card">
         <h2>{t(lang, 'history')}</h2>
         <TxnList lang={lang} txns={txns} />
       </section>
     </>
+  )
+}
+
+function AddEntry({ lang, name }: { lang: Lang; name: string }) {
+  const [type, setType] = useState<EntryType>('credit')
+  const [amount, setAmount] = useState('')
+  const [note, setNote] = useState('')
+  const value = Number(amount) || 0
+
+  const save = () => {
+    if (!(value > 0)) return
+    addTxn({ name, amount: value, type, note: note.trim(), source: 'manual' })
+    setAmount('')
+    setNote('')
+  }
+
+  return (
+    <section className="card add-entry">
+      <h2>{t(lang, 'addEntry')}</h2>
+      <div className="seg" role="group" aria-label={t(lang, 'addEntry')}>
+        {(['credit', 'payment'] as EntryType[]).map((k) => (
+          <button
+            key={k}
+            className={type === k ? 'on ' + k : ''}
+            aria-pressed={type === k}
+            onClick={() => setType(k)}
+          >
+            {t(lang, k)}
+          </button>
+        ))}
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          save()
+        }}
+      >
+        <div className="two">
+          <label>
+            {t(lang, 'amount')}
+            <input
+              className="amount-input"
+              inputMode="numeric"
+              placeholder="0"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
+            />
+          </label>
+          <label>
+            {t(lang, 'note')}
+            <input value={note} onChange={(e) => setNote(e.target.value)} />
+          </label>
+        </div>
+        <button className="primary" type="submit" disabled={!(value > 0)}>
+          {t(lang, 'add')} · {rupees(value)}
+        </button>
+      </form>
+    </section>
   )
 }
 
