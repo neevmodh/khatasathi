@@ -77,6 +77,8 @@ const STR = {
   aiHelped: { hi: 'AI ने समझा', gu: 'AI એ સમજ્યું', en: 'Understood by AI' },
   scanToPay: { hi: 'UPI से भरने के लिए स्कैन करें ·', gu: 'UPI થી ભરવા સ્કેન કરો ·', en: 'Scan with any UPI app to pay' },
   checkName: { hi: 'नाम जाँच लें', gu: 'નામ તપાસો', en: 'Check the name' },
+  today: { hi: 'आज', gu: 'આજે', en: 'Today' },
+  yesterday: { hi: 'कल', gu: 'ગઈકાલે', en: 'Yesterday' },
 } as const
 
 export type Key = keyof typeof STR
@@ -147,6 +149,24 @@ export function ago(lang: Lang, at: number, now = Date.now()): string {
   }
   if (days === 1) return { hi: 'कल', gu: 'ગઈકાલે', en: 'yesterday' }[lang]
   return { hi: `${days} दिन पहले`, gu: `${days} દિવસ પહેલાં`, en: `${days} days ago` }[lang]
+}
+
+const DAY_MS = 86_400_000
+
+/** Group heading for a list of entries: "Today", "Yesterday", or a short date. */
+export function dayLabel(lang: Lang, at: number, now = Date.now()): string {
+  const startOf = (ms: number) => {
+    const d = new Date(ms)
+    d.setHours(0, 0, 0, 0)
+    return d.getTime()
+  }
+  const days = Math.round((startOf(now) - startOf(at)) / DAY_MS)
+  if (days === 0) return t(lang, 'today')
+  if (days === 1) return t(lang, 'yesterday')
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, {
+    day: 'numeric',
+    month: 'short',
+  }).format(at)
 }
 
 export function upiLink(upiId: string, shop: string, amount: number, name: string): string {

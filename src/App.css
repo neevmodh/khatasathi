@@ -276,6 +276,11 @@ main { padding: var(--space-7) var(--space-7) 0; display: grid; gap: var(--space
 .empty { text-align: center; padding: var(--space-10) var(--space-8); color: var(--muted); }
 
 ul.people, ul.txns { list-style: none; margin: 0; padding: 0; }
+.txn-group + .txn-group { margin-top: var(--space-2); }
+.txn-day {
+  margin: var(--space-2) 0 var(--space-1); font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
 .people li, .txns li { display: flex; align-items: center; gap: var(--space-4); border-top: 1px solid var(--line); }
 .people li:first-child, .txns li:first-child { border-top: 0; }
 .person, .txn {
@@ -288,6 +293,12 @@ ul.people, ul.txns { list-style: none; margin: 0; padding: 0; }
 .who small { color: var(--muted); font-size: 0.8rem; }
 .who small.late { color: var(--red); }
 .person strong, .txn strong { font-variant-numeric: tabular-nums; }
+.txn .amount {
+  padding: var(--space-1) var(--space-4); border-radius: var(--radius-pill);
+  font-size: 0.92rem; white-space: nowrap;
+}
+.amount.credit { background: var(--red-tint); color: var(--red); }
+.amount.payment { background: var(--green-tint); color: var(--green); }
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
 .dot.credit { background: var(--red); }
 .dot.payment { background: var(--green); }

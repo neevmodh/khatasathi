@@ -19,7 +19,7 @@ import {
   type State,
   type Txn,
 } from './store'
-import { t, rupees, speechLang, reminderText, whatsappUrl, ago, upiLink, customersOwe } from './i18n'
+import { t, rupees, speechLang, reminderText, whatsappUrl, ago, upiLink, customersOwe, dayLabel } from './i18n'
 import './App.css'
 
 type Tab = 'home' | 'customers' | 'insights' | 'settings'
@@ -423,28 +423,44 @@ function CollectFirst({ s, onOpen }: { s: State; onOpen: (n: string) => void }) 
 }
 
 function TxnList({ lang, txns, onOpen }: { lang: Lang; txns: Txn[]; onOpen?: (n: string) => void }) {
+  const groups: { key: number; label: string; items: Txn[] }[] = []
+  for (const x of txns) {
+    const day = new Date(x.at)
+    day.setHours(0, 0, 0, 0)
+    const key = day.getTime()
+    const last = groups[groups.length - 1]
+    if (last && last.key === key) last.items.push(x)
+    else groups.push({ key, label: dayLabel(lang, x.at), items: [x] })
+  }
   return (
-    <ul className="txns">
-      {txns.map((x) => (
-        <li key={x.id}>
-          <button className="txn" onClick={() => onOpen?.(x.name)} disabled={!onOpen}>
-            <span className={'dot ' + x.type} aria-hidden />
-            <span className="who">
-              <b>{x.name}</b>
-              <small>
-                {x.source === 'voice' ? '🎙 ' : ''}
-                {t(lang, x.type)}
-                {x.note ? ' · ' + x.note : ''} · {ago(lang, x.at)}
-              </small>
-            </span>
-            <strong className={x.type === 'credit' ? 'red' : 'green'}>
-              {x.type === 'credit' ? '+' : '−'}
-              {rupees(x.amount)}
-            </strong>
-          </button>
-        </li>
+    <>
+      {groups.map((g) => (
+        <div className="txn-group" key={g.key}>
+          <h3 className="txn-day">{g.label}</h3>
+          <ul className="txns">
+            {g.items.map((x) => (
+              <li key={x.id}>
+                <button className="txn" onClick={() => onOpen?.(x.name)} disabled={!onOpen}>
+                  <span className={'dot ' + x.type} aria-hidden />
+                  <span className="who">
+                    <b>{x.name}</b>
+                    <small>
+                      {x.source === 'voice' ? '🎙 ' : ''}
+                      {t(lang, x.type)}
+                      {x.note ? ' · ' + x.note : ''} · {ago(lang, x.at)}
+                    </small>
+                  </span>
+                  <strong className={'amount ' + x.type}>
+                    {x.type === 'credit' ? '+' : '−'}
+                    {rupees(x.amount)}
+                  </strong>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </>
   )
 }
 
