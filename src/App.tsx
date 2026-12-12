@@ -30,6 +30,15 @@ export default function App() {
   const lang = s.settings.lang
   const [tab, setTab] = useState<Tab>('home')
   const [openCustomer, setOpenCustomer] = useState<string | null>(null)
+  const [scrolled, setScrolled] = useState(false)
+
+  // A shadow appears under the sticky header only once the page has moved.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const go = (next: Tab) => {
     setOpenCustomer(null)
@@ -43,12 +52,12 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="top">
+      <header className={'top' + (scrolled ? ' scrolled' : '')}>
         <div className="brand">
           <span className="logo" aria-hidden>
             ₹
           </span>
-          <div>
+          <div className="brand-text">
             <h1>KhataSathi</h1>
             <p>{s.settings.shopName || t(lang, 'tagline')}</p>
           </div>
@@ -96,7 +105,7 @@ export default function App() {
 
 function LangSwitch({ lang }: { lang: Lang }) {
   return (
-    <div className="lang" role="group" aria-label="Language">
+    <div className="lang" role="group" aria-label={t(lang, 'language')}>
       {(
         [
           ['hi', 'हिं'],
