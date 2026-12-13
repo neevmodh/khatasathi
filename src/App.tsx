@@ -788,7 +788,7 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
       <section className="stats">
         <div className="stat">
           <span className="stat-label">{t(lang, 'recovery')}</span>
-          <strong>{rate}%</strong>
+          <RecoveryRing rate={rate} label={`${t(lang, 'recovery')}: ${rate}%`} />
         </div>
         <div className="stat">
           <span className="stat-label">{t(lang, 'oldDues')}</span>
@@ -950,6 +950,29 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
         </section>
       )}
     </>
+  )
+}
+
+/** Recovery as a donut: the arc length is the rate, the number sits in the middle. */
+function RecoveryRing({ rate, label }: { rate: number; label: string }) {
+  const pct = Math.max(0, Math.min(100, Math.round(rate)))
+  const R = 26
+  const C = 2 * Math.PI * R
+  return (
+    <svg className="ring" viewBox="0 0 64 64" role="img" aria-label={label}>
+      <circle className="ring-track" cx="32" cy="32" r={R} />
+      <circle
+        className="ring-fill"
+        cx="32"
+        cy="32"
+        r={R}
+        strokeDasharray={`${(pct / 100) * C} ${C}`}
+        transform="rotate(-90 32 32)"
+      />
+      <text className="ring-value" x="32" y="32" textAnchor="middle" dominantBaseline="central">
+        {pct}%
+      </text>
+    </svg>
   )
 }
 

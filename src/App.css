@@ -449,6 +449,11 @@ ul.people, ul.txns { list-style: none; margin: 0; padding: 0; }
 .seg-3 { grid-template-columns: repeat(3, 1fr); }
 .seg-3 button { font-size: 0.78rem; padding: var(--space-4) var(--space-2); line-height: 1.2; }
 .seg-3 button.on { background: var(--maroon); color: var(--on-brand); }
+.ring { display: block; width: 88px; height: 88px; margin-top: var(--space-3); }
+.ring-track { fill: none; stroke: var(--line); stroke-width: 7; }
+.ring-fill { fill: none; stroke: var(--green); stroke-width: 7; stroke-linecap: round; }
+.ring-value { font-size: 15px; font-weight: 800; fill: var(--ink); font-variant-numeric: tabular-nums; }
+
 .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
 .summary-cell {
   display: grid; gap: var(--space-1); min-width: 0;
