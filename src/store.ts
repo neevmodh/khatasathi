@@ -217,6 +217,35 @@ export function dailySummary(s: State, day: number): DailySummary {
   }
 }
 
+export interface ItemRow {
+  item: string
+  count: number
+  total: number
+}
+
+/** What the shop gives away on credit, read from the item notes. A note like "tel, dal"
+    splits its amount across both items, so the item totals still add up to the credit given. */
+export function topItems(s: State, limit = 5): ItemRow[] {
+  const map = new Map<string, ItemRow>()
+  for (const t of s.txns) {
+    if (t.type !== 'credit') continue
+    const parts = t.note
+      .split(/[,/]/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+    if (!parts.length) continue
+    const share = t.amount / parts.length
+    for (const item of parts) {
+      const key = item.toLowerCase()
+      const row = map.get(key) ?? { item, count: 0, total: 0 }
+      row.count++
+      row.total += share
+      map.set(key, row)
+    }
+  }
+  return [...map.values()].sort((a, b) => b.total - a.total || b.count - a.count).slice(0, limit)
+}
+
 export function demoState(now = Date.now()): State {
   const d = (days: number, h = 10) => startOfDay(now) - days * DAY + h * 3_600_000
   const rows: [string, number, EntryType, string, number][] = [

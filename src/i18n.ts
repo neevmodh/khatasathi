@@ -86,6 +86,8 @@ const STR = {
   shareWhatsApp: { hi: 'WhatsApp पर भेजें', gu: 'WhatsApp પર મોકલો', en: 'Share on WhatsApp' },
   copy: { hi: 'कॉपी करें', gu: 'કોપી કરો', en: 'Copy' },
   copied: { hi: 'कॉपी हो गया', gu: 'કોપી થયું', en: 'Copied' },
+  topItems: { hi: 'सबसे ज़्यादा उधार वाला सामान', gu: 'સૌથી વધુ ઉધારનો સામાન', en: 'Top items on credit' },
+  times: { hi: 'बार', gu: 'વાર', en: 'times' },
   shopName: { hi: 'दुकान का नाम', gu: 'દુકાનનું નામ', en: 'Shop name' },
   upi: { hi: 'आपकी UPI ID', gu: 'તમારી UPI ID', en: 'Your UPI ID' },
   language: { hi: 'भाषा', gu: 'ભાષા', en: 'Language' },

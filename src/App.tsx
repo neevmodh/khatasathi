@@ -14,6 +14,7 @@ import {
   balances,
   dailySeries,
   dailySummary,
+  topItems,
   demoState,
   startOfDay,
   type Lang,
@@ -776,6 +777,7 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
   const given = s.txns.filter((x) => x.type === 'credit').reduce((a, b) => a + b.amount, 0)
   const got = s.txns.filter((x) => x.type === 'payment').reduce((a, b) => a + b.amount, 0)
   const rate = given ? Math.round((got / given) * 100) : 0
+  const items = topItems(s)
   const old = bal.filter((b) => b.balance > 0 && b.daysDue >= 30)
   const oldSum = old.reduce((a, b) => a + b.balance, 0)
   const dayFmt = new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : lang + '-IN', { weekday: 'short' })
@@ -928,6 +930,24 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
           })}
         </svg>
       </section>
+      {items.length > 0 && (
+        <section className="card">
+          <h2>🛒 {t(lang, 'topItems')}</h2>
+          <ul className="items">
+            {items.map((it) => (
+              <li key={it.item}>
+                <span className="item-name">{it.item}</span>
+                <span className="item-meta">
+                  <small>
+                    {it.count} {t(lang, 'times')}
+                  </small>
+                  <strong>{rupees(it.total)}</strong>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {old.length > 0 && (
         <section className="card">
           <h2>⏳ {t(lang, 'oldDues')}</h2>
