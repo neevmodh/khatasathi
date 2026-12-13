@@ -13,6 +13,7 @@ import {
   resetAll,
   balances,
   dailySeries,
+  dailySummary,
   demoState,
   startOfDay,
   type Lang,
@@ -724,6 +725,7 @@ function AddEntry({ lang, name }: { lang: Lang; name: string }) {
 
 function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
   const lang = s.settings.lang
+  const today = dailySummary(s, Date.now())
   const series = dailySeries(s, 7)
   const max = Math.max(1, ...series.flatMap((d) => [d.credit, d.payment]))
   const bal = balances(s)
@@ -745,6 +747,54 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
           <span className="stat-label">{t(lang, 'oldDues')}</span>
           <strong className="red">{rupees(oldSum)}</strong>
         </div>
+      </section>
+      <section className="card summary">
+        <h2>📅 {t(lang, 'todaySummary')}</h2>
+        <div className="summary-grid">
+          <div className="summary-cell">
+            <span>{t(lang, 'givenToday')}</span>
+            <strong className="red">{rupees(today.credit)}</strong>
+          </div>
+          <div className="summary-cell">
+            <span>{t(lang, 'collectedToday')}</span>
+            <strong className="green">{rupees(today.payment)}</strong>
+          </div>
+          <div className="summary-cell">
+            <span>{t(lang, 'entries')}</span>
+            <strong>{today.count}</strong>
+          </div>
+        </div>
+        {today.topDue.length > 0 && (
+          <div className="summary-block">
+            <h3>{t(lang, 'topDue')}</h3>
+            <ul className="people">
+              {today.topDue.map((d) => (
+                <li key={d.name}>
+                  <button className="person" onClick={() => onOpen(d.name)}>
+                    <Avatar name={d.name} />
+                    <span className="who">
+                      <b>{d.name}</b>
+                    </span>
+                    <strong className="red">{rupees(d.balance)}</strong>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {today.paid.length > 0 && (
+          <div className="summary-block">
+            <h3>{t(lang, 'paidToday')}</h3>
+            <ul className="paid">
+              {today.paid.map((p) => (
+                <li key={p.name}>
+                  <span className="paid-name">{p.name}</span>
+                  <strong className="green">{rupees(p.amount)}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
       <section className="card">
         <h2>{t(lang, 'last7')}</h2>

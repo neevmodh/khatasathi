@@ -449,6 +449,27 @@ ul.people, ul.txns { list-style: none; margin: 0; padding: 0; }
 .seg-3 { grid-template-columns: repeat(3, 1fr); }
 .seg-3 button { font-size: 0.78rem; padding: var(--space-4) var(--space-2); line-height: 1.2; }
 .seg-3 button.on { background: var(--maroon); color: var(--on-brand); }
+.summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+.summary-cell {
+  display: grid; gap: var(--space-1); min-width: 0;
+  padding: var(--space-5); background: var(--bg); border-radius: var(--radius-md);
+}
+.summary-cell span { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.summary-cell strong { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.summary-block { margin-top: var(--space-7); }
+.summary-block h3 {
+  margin: 0 0 var(--space-2); font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+ul.paid { list-style: none; margin: 0; padding: 0; }
+ul.paid li {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-6);
+  min-height: 44px; border-top: 1px solid var(--line); font-size: 0.92rem;
+}
+ul.paid li:first-child { border-top: 0; }
+ul.paid strong { font-variant-numeric: tabular-nums; }
+.paid-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .legend { display: flex; gap: var(--space-8); font-size: 0.8rem; color: var(--muted); margin-bottom: var(--space-3); }
 .legend span { display: inline-flex; align-items: center; gap: var(--space-3); }
 .chart { width: 100%; height: auto; }
