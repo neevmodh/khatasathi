@@ -480,8 +480,31 @@ ul.paid strong { font-variant-numeric: tabular-nums; }
 .legend span { display: inline-flex; align-items: center; gap: var(--space-3); }
 .chart { width: 100%; height: auto; }
 .chart text { font-size: 10px; fill: var(--muted); }
+.chart .grid-line { stroke: var(--line); stroke-width: 1; }
+/* The column backdrop is the hover and focus surface; today keeps it on all the time. */
+.chart .bar-hit { fill: transparent; transition: fill 140ms ease-out; }
+.chart .bar-hit.today { fill: var(--tab-tint); }
+.chart .bar-group:hover .bar-hit { fill: var(--saffron); fill-opacity: 0.18; }
+.chart .bar-group { outline: none; }
+/* Keyboard focus gets a maroon ring around the whole day, not just the tint. */
+.chart .bar-group:focus-visible .bar-hit {
+  fill: var(--saffron); fill-opacity: 0.22;
+  stroke: var(--focus-ring); stroke-width: 2;
+}
 .bar-credit { fill: var(--red); }
 .bar-payment { fill: var(--green); }
+.chart .bar-value {
+  font-size: 8.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  opacity: 0; transition: opacity 140ms ease-out;
+}
+.chart .bar-value.credit { fill: var(--red); }
+.chart .bar-value.payment { fill: var(--green); }
+.chart .bar-group:hover .bar-value,
+.chart .bar-group:focus-visible .bar-value { opacity: 1; }
+.chart .bar-day.today { fill: var(--brand-ink); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .chart .bar-hit, .chart .bar-value { transition: none; }
+}
 
 .form { display: grid; gap: var(--space-7); }
 

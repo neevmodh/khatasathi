@@ -779,7 +779,10 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
   const old = bal.filter((b) => b.balance > 0 && b.daysDue >= 30)
   const oldSum = old.reduce((a, b) => a + b.balance, 0)
   const dayFmt = new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : lang + '-IN', { weekday: 'short' })
-  const H = 120
+  // Chart geometry: the plot is COL wide per day, with room on top for the value labels.
+  const H = 116
+  const COL = 44
+  const TOP = 24
   return (
     <>
       <section className="stats">
@@ -866,20 +869,58 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
             <i className="dot payment" /> {t(lang, 'payment')}
           </span>
         </div>
-        <svg className="chart" viewBox={`0 0 ${series.length * 44} ${H + 22}`} role="img" aria-label={t(lang, 'last7')}>
+        <svg
+          className="chart"
+          viewBox={`0 0 ${series.length * COL} ${TOP + H + 20}`}
+          role="group"
+          aria-label={t(lang, 'last7')}
+        >
+          {/* A light baseline grid, so a bar height can be read without hovering. */}
+          {[0, 0.5, 1].map((f) => (
+            <line
+              key={f}
+              className="grid-line"
+              x1={0}
+              x2={series.length * COL}
+              y1={TOP + H * (1 - f)}
+              y2={TOP + H * (1 - f)}
+            />
+          ))}
           {series.map((d, i) => {
             const hc = (d.credit / max) * H
             const hp = (d.payment / max) * H
-            const x = i * 44 + 6
+            const x = i * COL + 6
+            const cx = i * COL + COL / 2
+            const isToday = i === series.length - 1
             return (
-              <g key={d.day}>
-                <rect x={x} y={H - hc} width={15} height={Math.max(hc, 1)} rx={3} className="bar-credit">
+              <g
+                key={d.day}
+                className={'bar-group' + (isToday ? ' today' : '')}
+                tabIndex={0}
+                role="img"
+                aria-label={`${dayFmt.format(d.day)}: ${t(lang, 'credit')} ${rupees(d.credit)}, ${t(lang, 'payment')} ${rupees(d.payment)}`}
+              >
+                <rect
+                  className={'bar-hit' + (isToday ? ' today' : '')}
+                  x={i * COL + 1}
+                  y={TOP - 8}
+                  width={COL - 2}
+                  height={H + 8}
+                  rx={8}
+                />
+                <rect x={x} y={TOP + H - hc} width={15} height={Math.max(hc, 1)} rx={4} className="bar-credit">
                   <title>{`${t(lang, 'credit')} ${rupees(d.credit)}`}</title>
                 </rect>
-                <rect x={x + 17} y={H - hp} width={15} height={Math.max(hp, 1)} rx={3} className="bar-payment">
+                <rect x={x + 17} y={TOP + H - hp} width={15} height={Math.max(hp, 1)} rx={4} className="bar-payment">
                   <title>{`${t(lang, 'payment')} ${rupees(d.payment)}`}</title>
                 </rect>
-                <text x={x + 16} y={H + 16} textAnchor="middle">
+                <text className="bar-value credit" x={cx} y={TOP - 13} textAnchor="middle">
+                  {rupees(d.credit)}
+                </text>
+                <text className="bar-value payment" x={cx} y={TOP - 3} textAnchor="middle">
+                  {rupees(d.payment)}
+                </text>
+                <text className={'bar-day' + (isToday ? ' today' : '')} x={cx} y={TOP + H + 15} textAnchor="middle">
                   {dayFmt.format(d.day)}
                 </text>
               </g>
