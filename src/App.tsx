@@ -771,6 +771,18 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
     setCopied(true)
     setTimeout(() => setCopied(false), 2200)
   }
+  if (s.txns.length === 0) {
+    return (
+      <section className="card empty-state">
+        <EmptyLedger />
+        <h2>{t(lang, 'insightsEmpty')}</h2>
+        <p className="muted">{t(lang, 'insightsEmptyHint')}</p>
+        <button className="ghost" onClick={() => replaceAll(demoState())}>
+          {t(lang, 'loadDemo')}
+        </button>
+      </section>
+    )
+  }
   const series = dailySeries(s, 7)
   const max = Math.max(1, ...series.flatMap((d) => [d.credit, d.payment]))
   const bal = balances(s)
@@ -970,6 +982,26 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
         </section>
       )}
     </>
+  )
+}
+
+/** Decorative illustration for the empty Insights tab: the bahi-khata, a coin and nothing written yet. */
+function EmptyLedger() {
+  return (
+    <svg className="empty-art" viewBox="0 0 160 120" aria-hidden>
+      <circle cx="80" cy="62" r="52" fill="var(--tab-tint)" />
+      <circle cx="126" cy="30" r="5" fill="var(--saffron)" opacity="0.7" />
+      <circle cx="32" cy="38" r="3.5" fill="var(--saffron)" opacity="0.5" />
+      <rect x="42" y="30" width="70" height="62" rx="8" fill="var(--maroon)" />
+      <rect x="42" y="30" width="12" height="62" rx="6" fill="var(--maroon-dark)" />
+      <rect x="62" y="44" width="38" height="5" rx="2.5" fill="var(--saffron)" opacity="0.85" />
+      <rect x="62" y="56" width="38" height="5" rx="2.5" fill="var(--on-brand)" opacity="0.45" />
+      <rect x="62" y="68" width="24" height="5" rx="2.5" fill="var(--on-brand)" opacity="0.28" />
+      <circle cx="114" cy="84" r="16" fill="var(--saffron)" />
+      <text x="114" y="84" textAnchor="middle" dominantBaseline="central" fontSize="16" fontWeight="800" fill="var(--maroon-dark)">
+        ₹
+      </text>
+    </svg>
   )
 }
 
