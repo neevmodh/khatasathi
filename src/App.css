@@ -531,7 +531,10 @@ ul.items li:first-child { border-top: 0; }
   .chart .bar-hit, .chart .bar-value { transition: none; }
 }
 
-.form { display: grid; gap: var(--space-7); }
+/* Settings reads as three small sections, each with its own heading. */
+.form { display: grid; gap: var(--space-6); }
+.form h2 { margin: 0; font-size: 0.95rem; }
+.form .helper { margin: 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
 
 .tabs {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 6;

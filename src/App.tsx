@@ -1040,37 +1040,48 @@ function SettingsPage({ s }: { s: State }) {
     a.click()
   }
   return (
-    <section className="card form">
-      <label>
-        {t(lang, 'shopName')}
-        <input value={s.settings.shopName} onChange={(e) => updateSettings({ shopName: e.target.value })} />
-      </label>
-      <label>
-        {t(lang, 'upi')}
-        <input
-          value={s.settings.upiId}
-          placeholder="name@upi"
-          onChange={(e) => updateSettings({ upiId: e.target.value.trim() })}
-        />
-      </label>
-      <p className="muted">🔒 {t(lang, 'offline')}</p>
-      <div className="row">
-        <button className="ghost" onClick={exportCsv} disabled={!s.txns.length}>
-          ⬇ {t(lang, 'exportCsv')}
+    <>
+      <section className="card form" aria-labelledby="settings-shop">
+        <h2 id="settings-shop">{t(lang, 'sectionShop')}</h2>
+        <label>
+          {t(lang, 'shopName')}
+          <input value={s.settings.shopName} onChange={(e) => updateSettings({ shopName: e.target.value })} />
+        </label>
+        <label>
+          {t(lang, 'upi')}
+          <input
+            value={s.settings.upiId}
+            placeholder="name@upi"
+            onChange={(e) => updateSettings({ upiId: e.target.value.trim() })}
+          />
+          <small className="helper">{t(lang, 'upiHint')}</small>
+        </label>
+      </section>
+      <section className="card form" aria-labelledby="settings-data">
+        <h2 id="settings-data">{t(lang, 'sectionData')}</h2>
+        <div className="row">
+          <button className="ghost" onClick={exportCsv} disabled={!s.txns.length}>
+            ⬇ {t(lang, 'exportCsv')}
+          </button>
+          <button className="ghost" onClick={() => replaceAll(demoState())}>
+            {t(lang, 'loadDemo')}
+          </button>
+        </div>
+        <button
+          className="danger"
+          onClick={() => {
+            if (window.confirm(t(lang, 'clearAll') + '?')) resetAll()
+          }}
+        >
+          {t(lang, 'clearAll')}
         </button>
-        <button className="ghost" onClick={() => replaceAll(demoState())}>
-          {t(lang, 'loadDemo')}
-        </button>
-      </div>
-      <button
-        className="danger"
-        onClick={() => {
-          if (window.confirm(t(lang, 'clearAll') + '?')) resetAll()
-        }}
-      >
-        {t(lang, 'clearAll')}
-      </button>
-    </section>
+      </section>
+      <section className="card form" aria-labelledby="settings-about">
+        <h2 id="settings-about">{t(lang, 'sectionAbout')}</h2>
+        <p className="muted">🔒 {t(lang, 'offline')}</p>
+        <p className="helper">{t(lang, 'aboutApp')}</p>
+      </section>
+    </>
   )
 }
 
