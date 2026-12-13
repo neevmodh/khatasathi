@@ -169,6 +169,54 @@ export function dailySeries(s: State, days = 7, now = Date.now()) {
   return out
 }
 
+export interface DailySummary {
+  /** Start of the day the summary covers, epoch ms. */
+  day: number
+  /** Credit given that day. */
+  credit: number
+  /** Payments collected that day. */
+  payment: number
+  /** How many entries were written that day. */
+  count: number
+  /** The three biggest dues still open at the end of that day. */
+  topDue: { name: string; balance: number }[]
+  /** Everyone who paid something that day, biggest payment first. */
+  paid: { name: string; amount: number }[]
+}
+
+/** The closing figures for one day: what went out on credit, what came in, who still owes. */
+export function dailySummary(s: State, day: number): DailySummary {
+  const start = startOfDay(day)
+  const end = start + DAY
+  let credit = 0
+  let payment = 0
+  let count = 0
+  const paid = new Map<string, number>()
+  for (const t of s.txns) {
+    if (t.at < start || t.at >= end) continue
+    count++
+    if (t.type === 'credit') credit += t.amount
+    else {
+      payment += t.amount
+      paid.set(t.name, (paid.get(t.name) ?? 0) + t.amount)
+    }
+  }
+  // Balances as they stood when the shop closed, so the list matches the day being summarised.
+  const topDue = balances({ ...s, txns: s.txns.filter((t) => t.at < end) }, end)
+    .filter((b) => b.balance > 0)
+    .sort((a, b) => b.balance - a.balance)
+    .slice(0, 3)
+    .map((b) => ({ name: b.name, balance: b.balance }))
+  return {
+    day: start,
+    credit,
+    payment,
+    count,
+    topDue,
+    paid: [...paid].map(([name, amount]) => ({ name, amount })).sort((a, b) => b.amount - a.amount),
+  }
+}
+
 export function demoState(now = Date.now()): State {
   const d = (days: number, h = 10) => startOfDay(now) - days * DAY + h * 3_600_000
   const rows: [string, number, EntryType, string, number][] = [
