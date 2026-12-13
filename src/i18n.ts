@@ -1,4 +1,4 @@
-import type { Lang } from './store'
+import type { DailySummary, Lang } from './store'
 
 const STR = {
   tagline: {
@@ -152,6 +152,48 @@ export function whatsappUrl(phone: string, text: string): string {
   const digits = phone.replace(/\D/g, '')
   const num = digits.length === 10 ? '91' + digits : digits
   return `https://wa.me/${num}?text=${encodeURIComponent(text)}`
+}
+
+/** A short closing note for the day, ready to drop into a WhatsApp group at night. */
+export function summaryText(lang: Lang, summary: DailySummary, shopName: string): string {
+  const shop = shopName.trim() || { hi: 'हमारी दुकान', gu: 'અમારી દુકાન', en: 'our shop' }[lang]
+  // Hindi and Gujarati put a possessive after the date, so they need the full month name.
+  const date = new Intl.DateTimeFormat(lang === 'en' ? 'en-IN' : `${lang}-IN`, {
+    day: 'numeric',
+    month: lang === 'en' ? 'short' : 'long',
+  }).format(summary.day)
+  const dues = summary.topDue.map((d) => `${d.name} ${rupees(d.balance)}`).join(', ')
+  const paid = summary.paid.map((p) => `${p.name} ${rupees(p.amount)}`).join(', ')
+  const lines: Record<Lang, (string | false)[]> = {
+    hi: [
+      `📒 ${shop} · ${date} का हिसाब`,
+      `उधार दिया: ${rupees(summary.credit)}`,
+      `जमा हुआ: ${rupees(summary.payment)}`,
+      `कुल ${summary.count} एंट्री`,
+      dues ? `सबसे ज़्यादा बाकी: ${dues}` : 'कोई बाकी नहीं 🎉',
+      !!paid && `आज भरा: ${paid}`,
+      'धन्यवाद 🙏',
+    ],
+    gu: [
+      `📒 ${shop} · ${date}નો હિસાબ`,
+      `ઉધાર આપ્યું: ${rupees(summary.credit)}`,
+      `જમા થયું: ${rupees(summary.payment)}`,
+      `કુલ ${summary.count} એન્ટ્રી`,
+      dues ? `સૌથી વધુ બાકી: ${dues}` : 'કોઈ બાકી નથી 🎉',
+      !!paid && `આજે ભર્યું: ${paid}`,
+      'આભાર 🙏',
+    ],
+    en: [
+      `📒 ${shop} · ${date} closing`,
+      `Credit given: ${rupees(summary.credit)}`,
+      `Collected: ${rupees(summary.payment)}`,
+      summary.count === 1 ? '1 entry' : `${summary.count} entries`,
+      dues ? `Top dues: ${dues}` : 'Nothing pending 🎉',
+      !!paid && `Paid today: ${paid}`,
+      'Thank you 🙏',
+    ],
+  }
+  return lines[lang].filter(Boolean).join('\n')
 }
 
 export function ago(lang: Lang, at: number, now = Date.now()): string {
