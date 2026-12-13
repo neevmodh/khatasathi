@@ -112,6 +112,7 @@ const STR = {
   language: { hi: 'भाषा', gu: 'ભાષા', en: 'Language' },
   sections: { hi: 'अनुभाग', gu: 'વિભાગો', en: 'Sections' },
   exportCsv: { hi: 'CSV डाउनलोड', gu: 'CSV ડાઉનલોડ', en: 'Download CSV' },
+  importCsv: { hi: 'CSV इम्पोर्ट', gu: 'CSV ઇમ્પોર્ટ', en: 'Import CSV' },
   clearAll: { hi: 'सब मिटाएँ', gu: 'બધું ભૂંસો', en: 'Erase all data' },
   offline: {
     hi: 'सारा डेटा सिर्फ़ इसी फ़ोन में रहता है। इंटरनेट के बिना भी चलता है।',
@@ -142,6 +143,22 @@ export function customersOwe(lang: Lang, n: number): string {
   if (lang === 'hi') return `${n} ग्राहक बाकी`
   if (lang === 'gu') return `${n} ગ્રાહક બાકી`
   return n === 1 ? '1 customer owes' : `${n} customers owe`
+}
+
+/** What an import added, so the shopkeeper can see the file landed. */
+export function importedRows(lang: Lang, n: number): string {
+  if (n === 0) {
+    return {
+      hi: 'इस फ़ाइल की सभी एंट्री पहले से खाते में हैं — कुछ नहीं जोड़ा गया।',
+      gu: 'આ ફાઇલની બધી એન્ટ્રી પહેલેથી ખાતામાં છે — કંઈ ઉમેરાયું નથી.',
+      en: 'Every row in that file is already in the khata, so nothing was added.',
+    }[lang]
+  }
+  return {
+    hi: `✓ ${n} एंट्री जुड़ गईं।`,
+    gu: `✓ ${n} એન્ટ્રી ઉમેરાઈ ગઈ.`,
+    en: `✓ ${n} ${n === 1 ? 'entry' : 'entries'} added.`,
+  }[lang]
 }
 
 export function reminderText(

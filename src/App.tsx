@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { parseEntry, type ParsedEntry, type EntryType } from './parser'
 import { aiParse } from './ai'
+import { parseCsv } from './csv'
 import { useSpeech } from './speech'
 import {
   useStore,
@@ -10,6 +11,7 @@ import {
   setPhone,
   updateSettings,
   replaceAll,
+  importTxns,
   resetAll,
   balances,
   dailySeries,
@@ -31,6 +33,7 @@ import {
   ago,
   upiLink,
   customersOwe,
+  importedRows,
   dayLabel,
   type Key,
 } from './i18n'
@@ -1030,6 +1033,11 @@ function RecoveryRing({ rate, label }: { rate: number; label: string }) {
 
 function SettingsPage({ s }: { s: State }) {
   const lang = s.settings.lang
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [imported, setImported] = useState<number | null>(null)
+  const importCsv = async (file: File) => {
+    setImported(importTxns(parseCsv(await file.text())))
+  }
   const exportCsv = () => {
     const rows = [['date', 'name', 'type', 'amount', 'note']]
     for (const x of [...s.txns].reverse()) rows.push([new Date(x.at).toISOString(), x.name, x.type, String(x.amount), x.note])
@@ -1063,10 +1071,30 @@ function SettingsPage({ s }: { s: State }) {
           <button className="ghost" onClick={exportCsv} disabled={!s.txns.length}>
             ⬇ {t(lang, 'exportCsv')}
           </button>
+          <button className="ghost" onClick={() => fileRef.current?.click()}>
+            ⬆ {t(lang, 'importCsv')}
+          </button>
           <button className="ghost" onClick={() => replaceAll(demoState())}>
             {t(lang, 'loadDemo')}
           </button>
         </div>
+        <input
+          ref={fileRef}
+          className="sr-only"
+          type="file"
+          accept=".csv,text/csv"
+          aria-label={t(lang, 'importCsv')}
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = '' // picking the same file twice must still import
+            if (file) importCsv(file)
+          }}
+        />
+        {imported !== null && (
+          <p className="helper" role="status">
+            {importedRows(lang, imported)}
+          </p>
+        )}
         <button
           className="danger"
           onClick={() => {

@@ -84,6 +84,30 @@ export function deleteTxn(id: string) {
   commit({ ...state, txns: state.txns.filter((t) => t.id !== id) })
 }
 
+/** What makes two entries the same entry, so an imported file can be added twice safely. */
+function sameTxn(t: Pick<Txn, 'at' | 'name' | 'type' | 'amount' | 'note'>): string {
+  return [t.at, t.name, t.type, t.amount, t.note].join('|')
+}
+
+/** Merge rows read from a CSV file into the ledger, skipping ones already saved.
+    Returns how many entries were actually added. */
+export function importTxns(rows: Omit<Txn, 'id' | 'source'>[]): number {
+  const seen = new Set(state.txns.map(sameTxn))
+  const customers = { ...state.customers }
+  const added: Txn[] = []
+  for (const r of rows) {
+    const key = sameTxn(r)
+    if (seen.has(key)) continue
+    seen.add(key)
+    added.push({ ...r, id: uid(), source: 'manual' })
+    if (!customers[r.name]) customers[r.name] = { name: r.name, phone: '' }
+  }
+  if (!added.length) return 0
+  const txns = [...added, ...state.txns].sort((a, b) => b.at - a.at)
+  commit({ ...state, txns, customers })
+  return added.length
+}
+
 export function setPhone(name: string, phone: string) {
   commit({
     ...state,
