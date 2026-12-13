@@ -955,7 +955,7 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
                 <span className="item-name">{it.item}</span>
                 <span className="item-meta">
                   <small>
-                    {it.count} {t(lang, 'times')}
+                    {it.count} {t(lang, it.count === 1 ? 'timeOnce' : 'times')}
                   </small>
                   <strong>{rupees(it.total)}</strong>
                 </span>

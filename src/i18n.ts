@@ -88,6 +88,7 @@ const STR = {
   copied: { hi: 'कॉपी हो गया', gu: 'કોપી થયું', en: 'Copied' },
   topItems: { hi: 'सबसे ज़्यादा उधार वाला सामान', gu: 'સૌથી વધુ ઉધારનો સામાન', en: 'Top items on credit' },
   times: { hi: 'बार', gu: 'વાર', en: 'times' },
+  timeOnce: { hi: 'बार', gu: 'વાર', en: 'time' },
   insightsEmpty: { hi: 'अभी जोड़ने के लिए कुछ नहीं है।', gu: 'હજી ગણવા જેવું કંઈ નથી.', en: 'Nothing to add up yet.' },
   insightsEmptyHint: {
     hi: 'पहली एंट्री बोलिए — फिर यहाँ पिछले 7 दिन, वसूली दर और सबसे ज़्यादा उधार वाला सामान दिखेगा।',
