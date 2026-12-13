@@ -3,6 +3,7 @@ import QRCode from 'qrcode'
 import { parseEntry, type ParsedEntry, type EntryType } from './parser'
 import { aiParse } from './ai'
 import { parseCsv } from './csv'
+import { useInstallPrompt } from './install'
 import { useSpeech } from './speech'
 import {
   useStore,
@@ -1033,6 +1034,7 @@ function RecoveryRing({ rate, label }: { rate: number; label: string }) {
 
 function SettingsPage({ s }: { s: State }) {
   const lang = s.settings.lang
+  const { canInstall, install } = useInstallPrompt()
   const fileRef = useRef<HTMLInputElement>(null)
   const [imported, setImported] = useState<number | null>(null)
   const importCsv = async (file: File) => {
@@ -1108,8 +1110,12 @@ function SettingsPage({ s }: { s: State }) {
         <h2 id="settings-about">{t(lang, 'sectionAbout')}</h2>
         <p className="muted">🔒 {t(lang, 'offline')}</p>
         <p className="helper">{t(lang, 'aboutApp')}</p>
-      </section>
-    </>
+        {canInstall && (
+          <button className="ghost install" onClick={install}>
+            ⬇ {t(lang, 'installApp')}
+          </button>
+        )}
+      </section>    </>
   )
 }
 
