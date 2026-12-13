@@ -20,7 +20,19 @@ import {
   type State,
   type Txn,
 } from './store'
-import { t, rupees, speechLang, reminderText, whatsappUrl, ago, upiLink, customersOwe, dayLabel, type Key } from './i18n'
+import {
+  t,
+  rupees,
+  speechLang,
+  reminderText,
+  summaryText,
+  whatsappUrl,
+  ago,
+  upiLink,
+  customersOwe,
+  dayLabel,
+  type Key,
+} from './i18n'
 import './App.css'
 
 type Tab = 'home' | 'customers' | 'insights' | 'settings'
@@ -723,9 +735,41 @@ function AddEntry({ lang, name }: { lang: Lang; name: string }) {
   )
 }
 
+/** The async clipboard needs a secure page; the textarea trick still works on plain http. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    const box = document.createElement('textarea')
+    box.value = text
+    box.setAttribute('readonly', '')
+    box.style.position = 'fixed'
+    box.style.top = '0'
+    box.style.opacity = '0'
+    document.body.appendChild(box)
+    box.select()
+    let ok = false
+    try {
+      ok = document.execCommand('copy')
+    } catch {
+      ok = false
+    }
+    box.remove()
+    return ok
+  }
+}
+
 function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
   const lang = s.settings.lang
   const today = dailySummary(s, Date.now())
+  const share = summaryText(lang, today, s.settings.shopName)
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    if (!(await copyText(share))) return
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2200)
+  }
   const series = dailySeries(s, 7)
   const max = Math.max(1, ...series.flatMap((d) => [d.credit, d.payment]))
   const bal = balances(s)
@@ -795,6 +839,22 @@ function Insights({ s, onOpen }: { s: State; onOpen: (n: string) => void }) {
             </ul>
           </div>
         )}
+        <div className="row summary-actions">
+          <a
+            className="primary wa-btn"
+            href={`https://wa.me/?text=${encodeURIComponent(share)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <WaIcon /> {t(lang, 'shareWhatsApp')}
+          </a>
+          <button className="ghost" onClick={copy}>
+            {t(lang, 'copy')}
+          </button>
+        </div>
+        <p className="copied" role="status" aria-live="polite">
+          {copied ? `✓ ${t(lang, 'copied')}` : ''}
+        </p>
       </section>
       <section className="card">
         <h2>{t(lang, 'last7')}</h2>
